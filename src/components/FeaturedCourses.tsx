@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -136,9 +137,11 @@ const FeaturedCourses = () => {
                 </div>
               </CardContent>
               <CardFooter className="p-5 pt-0">
-                <Button variant="outline" className="w-full group-hover:variant-hero">
-                  Enroll Now
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <Button variant="outline" className="w-full group-hover:variant-hero" asChild>
+                  <Link to={`/course/${course.id}`}>
+                    Enroll Now
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
                 </Button>
               </CardFooter>
             </Card>
