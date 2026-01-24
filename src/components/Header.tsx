@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Shield, LogOut, User } from "lucide-react";
-import logoIzycom from "@/assets/logo-izycom.png";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -12,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import logoIzycom from "@/assets/logo-izycom.png";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -24,40 +24,43 @@ const Header = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={logoIzycom} alt="IZYCOM Consults Ltd" className="h-10 w-auto" />
-          <span className="font-bold text-xl text-foreground">IZYCOM</span>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border/50">
+      <div className="container mx-auto px-4 h-18 flex items-center justify-between py-3">
+        <Link to="/" className="flex items-center gap-3">
+          <img src={logoIzycom} alt="IZYCOM Consults Ltd" className="h-11 w-auto" />
+          <div className="hidden sm:block">
+            <span className="font-bold text-xl text-foreground block leading-tight">IZYCOM</span>
+            <span className="text-xs text-muted-foreground">Consults Ltd</span>
+          </div>
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">
-          <a href="/#courses" className="text-muted-foreground hover:text-foreground transition-colors">Courses</a>
-          <a href="/#categories" className="text-muted-foreground hover:text-foreground transition-colors">Categories</a>
-          <a href="/#about" className="text-muted-foreground hover:text-foreground transition-colors">About</a>
-          <a href="/#contact" className="text-muted-foreground hover:text-foreground transition-colors">Contact</a>
+          <a href="/#courses" className="text-muted-foreground hover:text-primary font-medium transition-colors">Courses</a>
+          <a href="/#categories" className="text-muted-foreground hover:text-primary font-medium transition-colors">Categories</a>
+          <a href="/#about" className="text-muted-foreground hover:text-primary font-medium transition-colors">About</a>
+          <a href="/#contact" className="text-muted-foreground hover:text-primary font-medium transition-colors">Contact</a>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
           {isLoading ? (
-            <div className="w-8 h-8 animate-pulse bg-muted rounded-full" />
+            <div className="w-10 h-10 animate-pulse bg-muted rounded-full" />
           ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-primary/10 text-primary">
+                <Button variant="ghost" className="relative h-11 w-11 rounded-full border-2 border-primary/20 hover:border-primary/40">
+                  <Avatar className="h-9 w-9">
+                    <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
                       {user.email?.charAt(0).toUpperCase() || "U"}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end">
-                <div className="flex items-center justify-start gap-2 p-2">
+                <div className="flex items-center justify-start gap-2 p-3">
                   <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-medium">{user.email}</p>
+                    <p className="font-medium text-sm">{user.email}</p>
                     {isAdmin && (
-                      <p className="w-fit text-xs text-primary flex items-center gap-1">
+                      <p className="w-fit text-xs text-accent flex items-center gap-1 font-semibold">
                         <Shield className="w-3 h-3" /> Admin
                       </p>
                     )}
@@ -79,7 +82,7 @@ const Header = () => {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
+                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   Sign Out
                 </DropdownMenuItem>
@@ -87,7 +90,7 @@ const Header = () => {
             </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost" asChild>
+              <Button variant="ghost" asChild className="font-medium">
                 <Link to="/auth">Log In</Link>
               </Button>
               <Button variant="hero" asChild>
@@ -98,7 +101,7 @@ const Header = () => {
         </div>
 
         <button 
-          className="md:hidden p-2"
+          className="md:hidden p-2 hover:bg-muted rounded-lg transition-colors"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -107,22 +110,22 @@ const Header = () => {
 
       {mobileMenuOpen && (
         <div className="md:hidden bg-background border-b border-border p-4 animate-fade-in">
-          <nav className="flex flex-col gap-4">
-            <a href="/#courses" className="text-muted-foreground hover:text-foreground transition-colors">Courses</a>
-            <a href="/#categories" className="text-muted-foreground hover:text-foreground transition-colors">Categories</a>
-            <a href="/#about" className="text-muted-foreground hover:text-foreground transition-colors">About</a>
-            <a href="/#contact" className="text-muted-foreground hover:text-foreground transition-colors">Contact</a>
-            <div className="flex flex-col gap-2 mt-4">
+          <nav className="flex flex-col gap-1">
+            <a href="/#courses" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Courses</a>
+            <a href="/#categories" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Categories</a>
+            <a href="/#about" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">About</a>
+            <a href="/#contact" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Contact</a>
+            <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
               {user ? (
                 <>
                   {isAdmin && (
-                    <Button variant="outline" className="w-full" asChild>
+                    <Button variant="outline" className="w-full justify-start" asChild>
                       <Link to="/admin">
                         <Shield className="w-4 h-4 mr-2" /> Admin Panel
                       </Link>
                     </Button>
                   )}
-                  <Button variant="ghost" className="w-full" onClick={handleSignOut}>
+                  <Button variant="ghost" className="w-full justify-start" onClick={handleSignOut}>
                     <LogOut className="w-4 h-4 mr-2" /> Sign Out
                   </Button>
                 </>
