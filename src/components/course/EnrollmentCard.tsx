@@ -1,8 +1,14 @@
-import { Clock, Users, Award, PlayCircle, FileText, Download, Infinity, CheckCircle2 } from "lucide-react";
+import { Clock, Users, Award, PlayCircle, FileText, Download, Infinity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 interface EnrollmentCardProps {
+  courseId: string;
   price: number;
   originalPrice?: number;
   duration: string;
@@ -11,31 +17,89 @@ interface EnrollmentCardProps {
 }
 
 const EnrollmentCard = ({
+  courseId,
   price,
   originalPrice,
   duration,
   students,
   lastUpdated,
 }: EnrollmentCardProps) => {
-  const [isEnrolled, setIsEnrolled] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: enrollment, isLoading: enrollmentLoading } = useQuery({
+    queryKey: ["enrollment", courseId, user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("*")
+        .eq("course_id", courseId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const enrollMutation = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Please sign in to enroll");
+      
+      const { data, error } = await supabase
+        .from("enrollments")
+        .insert({
+          course_id: courseId,
+          user_id: user.id,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enrollment", courseId] });
+      queryClient.invalidateQueries({ queryKey: ["enrollment-count", courseId] });
+      toast.success("Successfully enrolled in the course!");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleEnroll = () => {
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+    enrollMutation.mutate();
+  };
 
   const features = [
-    { icon: PlayCircle, text: "4.5 hours on-demand video" },
-    { icon: FileText, text: "25 articles and resources" },
-    { icon: Download, text: "15 downloadable resources" },
+    { icon: PlayCircle, text: "On-demand video lessons" },
+    { icon: FileText, text: "Articles and resources" },
+    { icon: Download, text: "Downloadable materials" },
     { icon: Infinity, text: "Full lifetime access" },
     { icon: Award, text: "Certificate of completion" },
   ];
 
   const discount = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
+  const isEnrolled = !!enrollment;
+  const isFree = price === 0;
 
   return (
     <div className="bg-card border border-border rounded-xl p-6 shadow-lg sticky top-24">
       <div className="space-y-6">
         {/* Price */}
         <div className="flex items-baseline gap-3">
-          <span className="text-4xl font-bold text-foreground">${price}</span>
-          {originalPrice && (
+          <span className="text-4xl font-bold text-foreground">
+            {isFree ? "Free" : `$${price}`}
+          </span>
+          {originalPrice && !isFree && (
             <>
               <span className="text-xl text-muted-foreground line-through">${originalPrice}</span>
               <span className="bg-accent/10 text-accent px-2 py-1 rounded-full text-sm font-semibold">
@@ -46,11 +110,13 @@ const EnrollmentCard = ({
         </div>
 
         {/* Urgency */}
-        <div className="bg-accent/10 border border-accent/20 rounded-lg p-3">
-          <p className="text-accent font-medium text-sm text-center">
-            🔥 Sale ends in 2 days! Limited time offer
-          </p>
-        </div>
+        {!isEnrolled && originalPrice && !isFree && (
+          <div className="bg-accent/10 border border-accent/20 rounded-lg p-3">
+            <p className="text-accent font-medium text-sm text-center">
+              🔥 Limited time offer! Enroll now and save
+            </p>
+          </div>
+        )}
 
         {/* CTA Buttons */}
         <div className="space-y-3">
@@ -61,19 +127,29 @@ const EnrollmentCard = ({
             </Button>
           ) : (
             <>
-              <Button variant="hero" size="xl" className="w-full" onClick={() => setIsEnrolled(true)}>
-                Enroll Now
+              <Button 
+                variant="hero" 
+                size="xl" 
+                className="w-full" 
+                onClick={handleEnroll}
+                disabled={enrollMutation.isPending}
+              >
+                {enrollMutation.isPending ? "Enrolling..." : isFree ? "Enroll for Free" : "Enroll Now"}
               </Button>
-              <Button variant="outline" size="lg" className="w-full">
-                Add to Wishlist
-              </Button>
+              {!user && (
+                <p className="text-center text-sm text-muted-foreground">
+                  Sign in required to enroll
+                </p>
+              )}
             </>
           )}
         </div>
 
-        <p className="text-center text-sm text-muted-foreground">
-          30-Day Money-Back Guarantee
-        </p>
+        {!isEnrolled && (
+          <p className="text-center text-sm text-muted-foreground">
+            30-Day Money-Back Guarantee
+          </p>
+        )}
 
         {/* Course includes */}
         <div className="space-y-4 pt-4 border-t border-border">
