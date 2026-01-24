@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Menu, X, Shield, LogOut, User } from "lucide-react";
+import { Menu, X, Shield, LogOut, User } from "lucide-react";
+import logoIzycom from "@/assets/logo-izycom.png";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -26,9 +27,7 @@ const Header = () => {
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-primary-foreground" />
-          </div>
+          <img src={logoIzycom} alt="IZYCOM Consults Ltd" className="h-10 w-auto" />
           <span className="font-bold text-xl text-foreground">IZYCOM</span>
         </Link>
 
