@@ -95,7 +95,7 @@ const Footer = () => {
             <ul className="space-y-4 text-background/70">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 mt-0.5 shrink-0 text-accent" />
-                <span>123 Business Avenue, Suite 100, Lagos, Nigeria</span>
+                <span>Lagos, Nigeria</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 shrink-0 text-accent" />
@@ -103,7 +103,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 shrink-0 text-accent" />
-                <span>info@izycomconsults.com</span>
+                <a href="mailto:info@izycom.org" className="hover:text-accent transition-colors">info@izycom.org</a>
               </li>
             </ul>
           </div>

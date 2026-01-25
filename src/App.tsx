@@ -7,7 +7,9 @@ import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import CourseDetail from "./pages/CourseDetail";
 import Auth from "./pages/Auth";
-import Dashboard from "./pages/admin/Dashboard";
+import About from "./pages/About";
+import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/admin/Dashboard";
 import Courses from "./pages/admin/Courses";
 import Users from "./pages/admin/Users";
 import Content from "./pages/admin/Content";
@@ -27,7 +29,9 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/course/:id" element={<CourseDetail />} />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/admin" element={<Dashboard />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/courses" element={<Courses />} />
             <Route path="/admin/users" element={<Users />} />
             <Route path="/admin/content" element={<Content />} />
