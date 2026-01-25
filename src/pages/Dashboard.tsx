@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { generateCertificatePDF } from "@/lib/generateCertificate";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "sonner";
 import { 
   BookOpen, 
   Award, 
@@ -431,7 +433,34 @@ const Dashboard = () => {
                           <p>Certificate ID: <span className="text-foreground font-mono text-xs">{enrollment.id.slice(0, 8).toUpperCase()}</span></p>
                         </div>
                         
-                        <Button variant="accent" className="w-full gap-2">
+                        <Button 
+                          variant="accent" 
+                          className="w-full gap-2"
+                          onClick={() => {
+                            try {
+                              generateCertificatePDF({
+                                recipientName: profile?.full_name || user?.email || "Learner",
+                                courseName: enrollment.courses.title,
+                                completionDate: enrollment.completed_at 
+                                  ? new Date(enrollment.completed_at).toLocaleDateString('en-US', { 
+                                      year: 'numeric', 
+                                      month: 'long', 
+                                      day: 'numeric' 
+                                    })
+                                  : new Date().toLocaleDateString('en-US', { 
+                                      year: 'numeric', 
+                                      month: 'long', 
+                                      day: 'numeric' 
+                                    }),
+                                certificateId: enrollment.id.slice(0, 8),
+                                instructorName: enrollment.courses.instructor_name || undefined
+                              });
+                              toast.success("Certificate downloaded successfully!");
+                            } catch (error) {
+                              toast.error("Failed to generate certificate");
+                            }
+                          }}
+                        >
                           <Download className="w-4 h-4" />
                           Download Certificate
                         </Button>
