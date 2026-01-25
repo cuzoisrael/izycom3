@@ -37,7 +37,7 @@ const Header = () => {
         <nav className="hidden md:flex items-center gap-8">
           <a href="/#courses" className="text-muted-foreground hover:text-primary font-medium transition-colors">Courses</a>
           <a href="/#categories" className="text-muted-foreground hover:text-primary font-medium transition-colors">Categories</a>
-          <a href="/#about" className="text-muted-foreground hover:text-primary font-medium transition-colors">About</a>
+          <Link to="/about" className="text-muted-foreground hover:text-primary font-medium transition-colors">About</Link>
           <a href="/#contact" className="text-muted-foreground hover:text-primary font-medium transition-colors">Contact</a>
         </nav>
 
@@ -113,7 +113,7 @@ const Header = () => {
           <nav className="flex flex-col gap-1">
             <a href="/#courses" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Courses</a>
             <a href="/#categories" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Categories</a>
-            <a href="/#about" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">About</a>
+            <Link to="/about" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">About</Link>
             <a href="/#contact" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Contact</a>
             <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
               {user ? (
