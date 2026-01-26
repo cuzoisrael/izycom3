@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { generateCertificatePDF } from "@/lib/generateCertificate";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ProfileEditor from "@/components/profile/ProfileEditor";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -137,12 +138,15 @@ const Dashboard = () => {
                 Continue your learning journey with IZYCOM
               </p>
             </div>
-            <Button variant="accent" size="lg" asChild>
-              <Link to="/#courses">
-                Browse Courses
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </Button>
+            <div className="flex items-center gap-3">
+              <ProfileEditor />
+              <Button variant="accent" size="lg" asChild>
+                <Link to="/#courses">
+                  Browse Courses
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
