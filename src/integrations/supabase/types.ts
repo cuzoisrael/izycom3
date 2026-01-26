@@ -244,6 +244,35 @@ export type Database = {
           },
         ]
       }
+      lesson_completions: {
+        Row: {
+          completed_at: string
+          content_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          content_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          content_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_completions_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "course_content"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

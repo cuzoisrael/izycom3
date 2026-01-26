@@ -1,6 +1,5 @@
 import { Clock, Users, Award, PlayCircle, FileText, Download, Infinity } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,6 +8,7 @@ import { toast } from "sonner";
 
 interface EnrollmentCardProps {
   courseId: string;
+  courseName: string;
   price: number;
   originalPrice?: number;
   duration: string;
@@ -18,6 +18,7 @@ interface EnrollmentCardProps {
 
 const EnrollmentCard = ({
   courseId,
+  courseName,
   price,
   originalPrice,
   duration,
@@ -61,10 +62,26 @@ const EnrollmentCard = ({
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["enrollment", courseId] });
       queryClient.invalidateQueries({ queryKey: ["enrollment-count", courseId] });
       toast.success("Successfully enrolled in the course!");
+
+      // Send enrollment confirmation email
+      try {
+        await supabase.functions.invoke("send-enrollment-email", {
+          body: {
+            type: "enrollment",
+            courseId,
+            courseName,
+            userEmail: user?.email,
+            userName: user?.user_metadata?.full_name || user?.email?.split("@")[0],
+          },
+        });
+      } catch (emailError) {
+        console.error("Failed to send enrollment email:", emailError);
+        // Don't show error to user - enrollment was successful
+      }
     },
     onError: (error) => {
       toast.error(error.message);

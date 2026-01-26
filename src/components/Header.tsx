@@ -35,7 +35,7 @@ const Header = () => {
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">
-          <a href="/#courses" className="text-muted-foreground hover:text-primary font-medium transition-colors">Courses</a>
+          <Link to="/courses" className="text-muted-foreground hover:text-primary font-medium transition-colors">Courses</Link>
           <a href="/#categories" className="text-muted-foreground hover:text-primary font-medium transition-colors">Categories</a>
           <Link to="/about" className="text-muted-foreground hover:text-primary font-medium transition-colors">About</Link>
           <Link to="/contact" className="text-muted-foreground hover:text-primary font-medium transition-colors">Contact</Link>
@@ -111,7 +111,7 @@ const Header = () => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-background border-b border-border p-4 animate-fade-in">
           <nav className="flex flex-col gap-1">
-            <a href="/#courses" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Courses</a>
+            <Link to="/courses" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Courses</Link>
             <a href="/#categories" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Categories</a>
             <Link to="/about" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">About</Link>
             <Link to="/contact" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Contact</Link>

@@ -292,6 +292,7 @@ const CourseDetail = () => {
             <div className="lg:w-96">
               <EnrollmentCard
                 courseId={course.id}
+                courseName={course.title}
                 price={Number(course.price) || 0}
                 originalPrice={course.original_price ? Number(course.original_price) : undefined}
                 duration={totalDuration}
