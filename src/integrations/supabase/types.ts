@@ -117,6 +117,44 @@ export type Database = {
           },
         ]
       }
+      course_reviews: {
+        Row: {
+          comment: string | null
+          course_id: string
+          created_at: string
+          id: string
+          rating: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          course_id: string
+          created_at?: string
+          id?: string
+          rating: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          course_id?: string
+          created_at?: string
+          id?: string
+          rating?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_reviews_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           category: string | null
@@ -129,6 +167,7 @@ export type Database = {
           is_published: boolean | null
           level: string | null
           original_price: number | null
+          preview_video_url: string | null
           price: number | null
           thumbnail_url: string | null
           title: string
@@ -145,6 +184,7 @@ export type Database = {
           is_published?: boolean | null
           level?: string | null
           original_price?: number | null
+          preview_video_url?: string | null
           price?: number | null
           thumbnail_url?: string | null
           title: string
@@ -161,6 +201,7 @@ export type Database = {
           is_published?: boolean | null
           level?: string | null
           original_price?: number | null
+          preview_video_url?: string | null
           price?: number | null
           thumbnail_url?: string | null
           title?: string

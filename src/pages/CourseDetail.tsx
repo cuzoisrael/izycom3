@@ -248,7 +248,8 @@ const CourseDetail = () => {
               {/* Video Player */}
               <VideoPlayer 
                 thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=450&fit=crop"} 
-                title={course.title} 
+                title={course.title}
+                previewVideoUrl={course.preview_video_url}
               />
 
               {/* What you'll learn */}
@@ -284,7 +285,7 @@ const CourseDetail = () => {
               <InstructorBio {...instructor} />
 
               {/* Reviews */}
-              <ReviewsSection />
+              <ReviewsSection courseId={course.id} />
             </div>
 
             {/* Right Column - Enrollment Card */}

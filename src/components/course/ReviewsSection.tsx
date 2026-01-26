@@ -1,58 +1,127 @@
+import { useState } from "react";
 import { Star, ThumbsUp, MessageSquare } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
 
-interface Review {
-  id: string;
-  author: string;
-  avatar: string;
-  rating: number;
-  date: string;
-  comment: string;
-  helpful: number;
+interface ReviewsSectionProps {
+  courseId: string;
 }
 
-const reviews: Review[] = [
-  {
-    id: "1",
-    author: "Sarah Johnson",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    rating: 5,
-    date: "2 weeks ago",
-    comment: "This course exceeded my expectations! The instructor explains complex concepts in a simple and engaging way. I've already started applying what I learned in my daily work.",
-    helpful: 24,
-  },
-  {
-    id: "2",
-    author: "Michael Chen",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop",
-    rating: 5,
-    date: "1 month ago",
-    comment: "Excellent course structure and content. The hands-on projects really helped solidify my understanding. Highly recommended for anyone looking to advance their skills.",
-    helpful: 18,
-  },
-  {
-    id: "3",
-    author: "Emily Rodriguez",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
-    rating: 4,
-    date: "1 month ago",
-    comment: "Great course overall. The content is comprehensive and well-organized. Would love to see more advanced topics covered in future updates.",
-    helpful: 12,
-  },
-];
+const ReviewsSection = ({ courseId }: ReviewsSectionProps) => {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
-const ratingDistribution = [
-  { stars: 5, percentage: 72 },
-  { stars: 4, percentage: 18 },
-  { stars: 3, percentage: 7 },
-  { stars: 2, percentage: 2 },
-  { stars: 1, percentage: 1 },
-];
+  // Fetch reviews for this course
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["course-reviews", courseId],
+    queryFn: async () => {
+      const { data: reviewsData, error } = await supabase
+        .from("course_reviews")
+        .select("*")
+        .eq("course_id", courseId)
+        .order("created_at", { ascending: false });
 
-const ReviewsSection = () => {
-  const averageRating = 4.8;
-  const totalReviews = 2847;
+      if (error) throw error;
+
+      // Fetch profiles for each review
+      const userIds = [...new Set(reviewsData.map((r) => r.user_id))];
+      const { data: profilesData } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, avatar_url")
+        .in("user_id", userIds);
+
+      const profilesMap = new Map(
+        profilesData?.map((p) => [p.user_id, p]) || []
+      );
+
+      return reviewsData.map((review) => ({
+        ...review,
+        profile: profilesMap.get(review.user_id) || null,
+      }));
+    },
+  });
+
+  // Check if user can review (has completed the course)
+  const { data: canReview } = useQuery({
+    queryKey: ["can-review", courseId, user?.id],
+    queryFn: async () => {
+      if (!user) return false;
+      
+      // Check if already reviewed
+      const { data: existingReview } = await supabase
+        .from("course_reviews")
+        .select("id")
+        .eq("course_id", courseId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (existingReview) return false;
+
+      // Check if completed the course
+      const { data: enrollment } = await supabase
+        .from("enrollments")
+        .select("completed_at")
+        .eq("course_id", courseId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      return enrollment?.completed_at !== null;
+    },
+    enabled: !!user,
+  });
+
+  // Submit review mutation
+  const submitReview = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("course_reviews").insert({
+        course_id: courseId,
+        user_id: user!.id,
+        rating,
+        comment,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["course-reviews", courseId] });
+      queryClient.invalidateQueries({ queryKey: ["can-review", courseId] });
+      setComment("");
+      setRating(5);
+      setShowForm(false);
+      toast({
+        title: "Review submitted!",
+        description: "Thank you for your feedback.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit review. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Calculate rating stats
+  const totalReviews = reviews.length;
+  const averageRating = totalReviews > 0
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews
+    : 0;
+
+  const ratingDistribution = [5, 4, 3, 2, 1].map((stars) => {
+    const count = reviews.filter((r) => r.rating === stars).length;
+    return {
+      stars,
+      percentage: totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0,
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -62,7 +131,9 @@ const ReviewsSection = () => {
       <div className="bg-card border border-border rounded-xl p-6">
         <div className="flex flex-col md:flex-row gap-8">
           <div className="flex flex-col items-center justify-center text-center">
-            <div className="text-5xl font-bold text-foreground">{averageRating}</div>
+            <div className="text-5xl font-bold text-foreground">
+              {averageRating.toFixed(1)}
+            </div>
             <div className="flex items-center gap-1 mt-2">
               {[...Array(5)].map((_, i) => (
                 <Star
@@ -76,7 +147,9 @@ const ReviewsSection = () => {
               ))}
             </div>
             <p className="text-muted-foreground mt-1">Course Rating</p>
-            <p className="text-sm text-muted-foreground">{totalReviews.toLocaleString()} reviews</p>
+            <p className="text-sm text-muted-foreground">
+              {totalReviews.toLocaleString()} {totalReviews === 1 ? "review" : "reviews"}
+            </p>
           </div>
 
           <div className="flex-1 space-y-3">
@@ -88,65 +161,125 @@ const ReviewsSection = () => {
                   ))}
                 </div>
                 <Progress value={item.percentage} className="flex-1 h-2" />
-                <span className="text-sm text-muted-foreground w-12">{item.percentage}%</span>
+                <span className="text-sm text-muted-foreground w-12">
+                  {item.percentage}%
+                </span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
+      {/* Write Review Button/Form */}
+      {canReview && (
+        <div className="bg-card border border-border rounded-xl p-6">
+          {!showForm ? (
+            <Button onClick={() => setShowForm(true)} className="w-full">
+              Write a Review
+            </Button>
+          ) : (
+            <div className="space-y-4">
+              <h3 className="font-semibold text-foreground">Your Review</h3>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Rating:</span>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      onClick={() => setRating(star)}
+                      className="focus:outline-none"
+                    >
+                      <Star
+                        className={`w-6 h-6 cursor-pointer transition-colors ${
+                          star <= rating
+                            ? "text-accent fill-accent"
+                            : "text-muted-foreground hover:text-accent"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Textarea
+                placeholder="Share your experience with this course..."
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                rows={4}
+              />
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => submitReview.mutate()}
+                  disabled={submitReview.isPending}
+                >
+                  {submitReview.isPending ? "Submitting..." : "Submit Review"}
+                </Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Reviews List */}
       <div className="space-y-4">
-        {reviews.map((review) => (
-          <div key={review.id} className="bg-card border border-border rounded-xl p-6">
-            <div className="flex items-start gap-4">
-              <img
-                src={review.avatar}
-                alt={review.author}
-                className="w-12 h-12 rounded-full object-cover"
-              />
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-semibold text-foreground">{review.author}</h4>
-                    <div className="flex items-center gap-2 mt-1">
-                      <div className="flex">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-4 h-4 ${
-                              i < review.rating
-                                ? "text-accent fill-accent"
-                                : "text-muted-foreground"
-                            }`}
-                          />
-                        ))}
+        {reviews.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            No reviews yet. Be the first to review this course!
+          </div>
+        ) : (
+          reviews.map((review) => (
+            <div
+              key={review.id}
+              className="bg-card border border-border rounded-xl p-6"
+            >
+              <div className="flex items-start gap-4">
+                <img
+                  src={
+                    review.profile?.avatar_url ||
+                    `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                      review.profile?.full_name || "User"
+                    )}&background=random`
+                  }
+                  alt={review.profile?.full_name || "User"}
+                  className="w-12 h-12 rounded-full object-cover"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-semibold text-foreground">
+                        {review.profile?.full_name || "Anonymous"}
+                      </h4>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className="flex">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-4 h-4 ${
+                                i < review.rating
+                                  ? "text-accent fill-accent"
+                                  : "text-muted-foreground"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-sm text-muted-foreground">
+                          {new Date(review.created_at).toLocaleDateString()}
+                        </span>
                       </div>
-                      <span className="text-sm text-muted-foreground">{review.date}</span>
                     </div>
                   </div>
-                </div>
-                <p className="mt-3 text-muted-foreground leading-relaxed">{review.comment}</p>
-                <div className="flex items-center gap-4 mt-4">
-                  <Button variant="ghost" size="sm" className="text-muted-foreground">
-                    <ThumbsUp className="w-4 h-4 mr-2" />
-                    Helpful ({review.helpful})
-                  </Button>
-                  <Button variant="ghost" size="sm" className="text-muted-foreground">
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    Reply
-                  </Button>
+                  {review.comment && (
+                    <p className="mt-3 text-muted-foreground leading-relaxed">
+                      {review.comment}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="text-center">
-        <Button variant="outline" size="lg">
-          Load More Reviews
-        </Button>
+          ))
+        )}
       </div>
     </div>
   );
