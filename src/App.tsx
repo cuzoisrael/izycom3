@@ -17,6 +17,11 @@ import Content from "./pages/admin/Content";
 import Analytics from "./pages/admin/Analytics";
 import Courses from "./pages/Courses";
 import NotFound from "./pages/NotFound";
+import InstructorDashboard from "./pages/instructor/Dashboard";
+import InstructorCourses from "./pages/instructor/Courses";
+import InstructorStudents from "./pages/instructor/Students";
+import InstructorQuizzes from "./pages/instructor/Quizzes";
+import InstructorAnalytics from "./pages/instructor/Analytics";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +45,11 @@ const App = () => (
             <Route path="/admin/users" element={<Users />} />
             <Route path="/admin/content" element={<Content />} />
             <Route path="/admin/analytics" element={<Analytics />} />
+            <Route path="/instructor" element={<InstructorDashboard />} />
+            <Route path="/instructor/courses" element={<InstructorCourses />} />
+            <Route path="/instructor/students" element={<InstructorStudents />} />
+            <Route path="/instructor/quizzes" element={<InstructorQuizzes />} />
+            <Route path="/instructor/analytics" element={<InstructorAnalytics />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

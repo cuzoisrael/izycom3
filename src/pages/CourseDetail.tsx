@@ -9,7 +9,10 @@ import CurriculumSection from "@/components/course/CurriculumSection";
 import InstructorBio from "@/components/course/InstructorBio";
 import ReviewsSection from "@/components/course/ReviewsSection";
 import EnrollmentCard from "@/components/course/EnrollmentCard";
+import DiscussionForum from "@/components/course/DiscussionForum";
+import QuizSection from "@/components/course/QuizSection";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -281,8 +284,14 @@ const CourseDetail = () => {
               {/* Curriculum */}
               <CurriculumSection courseContent={courseContent || []} />
 
+              {/* Quizzes */}
+              <QuizSection courseId={course.id} />
+
               {/* Instructor */}
               <InstructorBio {...instructor} />
+
+              {/* Discussion Forum */}
+              <DiscussionForum courseId={course.id} />
 
               {/* Reviews */}
               <ReviewsSection courseId={course.id} />
