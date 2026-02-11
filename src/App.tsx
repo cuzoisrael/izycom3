@@ -22,6 +22,7 @@ import InstructorCourses from "./pages/instructor/Courses";
 import InstructorStudents from "./pages/instructor/Students";
 import InstructorQuizzes from "./pages/instructor/Quizzes";
 import InstructorAnalytics from "./pages/instructor/Analytics";
+import MyGrades from "./pages/MyGrades";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/grades" element={<MyGrades />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/courses" element={<AdminCourses />} />
             <Route path="/admin/users" element={<Users />} />
