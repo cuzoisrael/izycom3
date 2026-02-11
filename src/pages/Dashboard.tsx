@@ -233,6 +233,12 @@ const Dashboard = () => {
                 <Award className="w-4 h-4" />
                 Certificates
               </TabsTrigger>
+              <TabsTrigger value="grades" className="gap-2" asChild>
+                <Link to="/grades">
+                  <TrendingUp className="w-4 h-4" />
+                  My Grades
+                </Link>
+              </TabsTrigger>
             </TabsList>
 
             {/* In Progress Tab */}
