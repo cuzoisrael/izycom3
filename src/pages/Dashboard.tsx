@@ -7,6 +7,8 @@ import { generateCertificatePDF } from "@/lib/generateCertificate";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProfileEditor from "@/components/profile/ProfileEditor";
+import BadgesDisplay from "@/components/gamification/BadgesDisplay";
+import Leaderboard from "@/components/gamification/Leaderboard";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -474,7 +476,13 @@ const Dashboard = () => {
                 </div>
               )}
             </TabsContent>
-          </Tabs>
+           </Tabs>
+
+          {/* Gamification Section */}
+          <div className="grid gap-6 lg:grid-cols-2 mt-8">
+            <BadgesDisplay />
+            <Leaderboard />
+          </div>
         </div>
       </section>
 
