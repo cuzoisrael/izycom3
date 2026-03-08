@@ -29,6 +29,7 @@ import {
 import { Search, Filter, X, Clock, Star, BookOpen, Heart, History } from "lucide-react";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { getRecentlyViewed } from "@/lib/recentlyViewed";
+import CourseRecommendations from "@/components/course/CourseRecommendations";
 
 const CATEGORIES = [
   "All Categories",
@@ -319,6 +320,15 @@ const Courses = () => {
                 </Link>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* AI Recommendations */}
+      {user && courses && (
+        <section className="py-8 border-b border-border">
+          <div className="container mx-auto px-4">
+            <CourseRecommendations courses={courses} variant="horizontal" />
           </div>
         </section>
       )}

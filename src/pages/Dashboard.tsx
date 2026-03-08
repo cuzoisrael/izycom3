@@ -10,6 +10,7 @@ import ProfileEditor from "@/components/profile/ProfileEditor";
 import BadgesDisplay from "@/components/gamification/BadgesDisplay";
 import Leaderboard from "@/components/gamification/Leaderboard";
 import CertificateCard from "@/components/dashboard/CertificateCard";
+import CourseRecommendations from "@/components/course/CourseRecommendations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -426,6 +427,11 @@ const Dashboard = () => {
               )}
             </TabsContent>
            </Tabs>
+
+          {/* AI Recommendations */}
+          <div className="mt-8">
+            <CourseRecommendations variant="grid" title="Recommended for You" maxItems={3} />
+          </div>
 
           {/* Gamification Section */}
           <div className="grid gap-6 lg:grid-cols-2 mt-8">
