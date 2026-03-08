@@ -213,11 +213,12 @@ const FeaturedCourses = () => {
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="relative overflow-hidden">
-                  <img 
-                    src={course.thumbnail_url || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=250&fit=crop"} 
-                    alt={course.title}
-                    className="w-full h-52 object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
+                    <img 
+                      src={course.thumbnail_url || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=250&fit=crop"} 
+                      alt={`${course.title} - ${course.category || 'Professional'} course by ${course.instructor_name || 'IZYCOM'}`}
+                      loading="lazy"
+                      className="w-full h-52 object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
                   <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   {course.category && (
                     <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground border-0 font-semibold">

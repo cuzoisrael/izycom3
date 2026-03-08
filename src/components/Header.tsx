@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Shield, LogOut, User } from "lucide-react";
+import { Menu, X, Shield, LogOut, User, GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -15,7 +15,7 @@ import logoIzycom from "@/assets/logo-izycom.png";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, isAdmin, signOut, isLoading } = useAuth();
+  const { user, isAdmin, isInstructor, signOut, isLoading } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -75,6 +75,14 @@ const Header = () => {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                {isInstructor && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/instructor" className="cursor-pointer">
+                      <GraduationCap className="mr-2 h-4 w-4" />
+                      Instructor Portal
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                   <Link to="/dashboard" className="cursor-pointer">
                     <User className="mr-2 h-4 w-4" />
@@ -122,6 +130,13 @@ const Header = () => {
                     <Button variant="outline" className="w-full justify-start" asChild>
                       <Link to="/admin">
                         <Shield className="w-4 h-4 mr-2" /> Admin Panel
+                      </Link>
+                    </Button>
+                  )}
+                  {isInstructor && (
+                    <Button variant="outline" className="w-full justify-start" asChild>
+                      <Link to="/instructor">
+                        <GraduationCap className="w-4 h-4 mr-2" /> Instructor Portal
                       </Link>
                     </Button>
                   )}
