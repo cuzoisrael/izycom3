@@ -23,7 +23,9 @@ import InstructorCourses from "./pages/instructor/Courses";
 import InstructorStudents from "./pages/instructor/Students";
 import InstructorQuizzes from "./pages/instructor/Quizzes";
 import InstructorAnalytics from "./pages/instructor/Analytics";
+import InstructorMessages from "./pages/instructor/Messages";
 import MyGrades from "./pages/MyGrades";
+import CertificateVerify from "./pages/CertificateVerify";
 
 const queryClient = new QueryClient();
 
