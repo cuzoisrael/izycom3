@@ -56,6 +56,7 @@ const DURATIONS = [
 
 const Courses = () => {
   const { user } = useAuth();
+  const { bookmarkedIds, toggleBookmark } = useBookmarks();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedLevel, setSelectedLevel] = useState("All Levels");
