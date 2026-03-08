@@ -10,22 +10,42 @@ import { Button } from "@/components/ui/button";
 import { getRecentlyViewed } from "@/lib/recentlyViewed";
 
 interface CourseRecommendationsProps {
-  courses: any[];
+  /** Pass pre-fetched courses to avoid duplicate queries, or omit to self-fetch */
+  courses?: any[];
+  /** Exclude these course IDs (e.g. the current course) */
+  excludeIds?: string[];
   variant?: "horizontal" | "grid";
   title?: string;
   maxItems?: number;
 }
 
 const CourseRecommendations = ({
-  courses,
+  courses: propCourses,
+  excludeIds = [],
   variant = "horizontal",
   title = "Recommended for You",
   maxItems = 6,
 }: CourseRecommendationsProps) => {
   const { user } = useAuth();
 
+  // Self-fetch courses if not provided
+  const { data: fetchedCourses } = useQuery({
+    queryKey: ["all-courses"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("courses")
+        .select("*")
+        .eq("is_published", true);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !propCourses,
+  });
+
+  const courses = propCourses || fetchedCourses;
+
   const { data: enrollments } = useQuery({
-    queryKey: ["user-enrolled-courses", user?.id],
+    queryKey: ["user-enrolled-courses-rec", user?.id],
     queryFn: async () => {
       if (!user) return [];
       const { data, error } = await supabase
@@ -44,7 +64,7 @@ const CourseRecommendations = ({
   });
 
   const { data: recommendations, isLoading } = useQuery({
-    queryKey: ["ai-recommendations", user?.id, courses?.length],
+    queryKey: ["ai-recommendations", user?.id, courses?.length, excludeIds.join(",")],
     queryFn: async () => {
       if (!courses?.length) return [];
 
@@ -54,7 +74,10 @@ const CourseRecommendations = ({
         .filter(Boolean)
         .map((c: any) => ({ title: c.title, category: c.category }));
 
-      const enrolledIds = new Set(enrollments?.map((e) => e.id) || []);
+      const enrolledIds = new Set([
+        ...(enrollments?.map((e) => e.id) || []),
+        ...excludeIds,
+      ]);
       const availableCourses = courses
         .filter((c) => !enrolledIds.has(c.id))
         .map((c) => ({ id: c.id, title: c.title, category: c.category, level: c.level }));
@@ -83,8 +106,8 @@ const CourseRecommendations = ({
         }))
         .filter((r: any) => r?.id);
     },
-    enabled: !!user && !!courses?.length && (enrollments?.length ?? 0) >= 0,
-    staleTime: 1000 * 60 * 10, // cache 10 min
+    enabled: !!user && !!courses?.length && enrollments !== undefined,
+    staleTime: 1000 * 60 * 10,
   });
 
   if (!user || isLoading) {
