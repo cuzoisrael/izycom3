@@ -350,6 +350,10 @@ const InstructorCourses = () => {
                       </div>
                     </div>
                   </div>
+                  {/* Lesson Manager */}
+                  <div className="mt-4 pt-4 border-t border-border">
+                    <LessonManager courseId={course.id} />
+                  </div>
                 </CardContent>
               </Card>
             ))}

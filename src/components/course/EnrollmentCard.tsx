@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import PaymentGate from "./PaymentGate";
 
 interface EnrollmentCardProps {
   courseId: string;
@@ -39,8 +40,23 @@ const EnrollmentCard = ({
         .eq("course_id", courseId)
         .eq("user_id", user.id)
         .maybeSingle();
-
       if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const { data: payment } = useQuery({
+    queryKey: ["payment", courseId, user?.id],
+    queryFn: async () => {
+      if (!user || price === 0) return { status: "completed" };
+      const { data } = await supabase
+        .from("payments")
+        .select("*")
+        .eq("course_id", courseId)
+        .eq("user_id", user.id)
+        .eq("status", "completed")
+        .maybeSingle();
       return data;
     },
     enabled: !!user,
@@ -49,16 +65,11 @@ const EnrollmentCard = ({
   const enrollMutation = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Please sign in to enroll");
-      
       const { data, error } = await supabase
         .from("enrollments")
-        .insert({
-          course_id: courseId,
-          user_id: user.id,
-        })
+        .insert({ course_id: courseId, user_id: user.id })
         .select()
         .single();
-
       if (error) throw error;
       return data;
     },
@@ -66,8 +77,6 @@ const EnrollmentCard = ({
       queryClient.invalidateQueries({ queryKey: ["enrollment", courseId] });
       queryClient.invalidateQueries({ queryKey: ["enrollment-count", courseId] });
       toast.success("Successfully enrolled in the course!");
-
-      // Send enrollment confirmation email
       try {
         await supabase.functions.invoke("send-enrollment-email", {
           body: {
@@ -78,21 +87,15 @@ const EnrollmentCard = ({
             userName: user?.user_metadata?.full_name || user?.email?.split("@")[0],
           },
         });
-      } catch (emailError) {
-        console.error("Failed to send enrollment email:", emailError);
-        // Don't show error to user - enrollment was successful
+      } catch {
+        // Email send failure is non-critical
       }
     },
-    onError: (error) => {
-      toast.error(error.message);
-    },
+    onError: (error) => toast.error(error.message),
   });
 
   const handleEnroll = () => {
-    if (!user) {
-      navigate("/auth");
-      return;
-    }
+    if (!user) { navigate("/auth"); return; }
     enrollMutation.mutate();
   };
 
@@ -107,6 +110,9 @@ const EnrollmentCard = ({
   const discount = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
   const isEnrolled = !!enrollment;
   const isFree = price === 0;
+  const isPaid = !isFree;
+  const hasPaid = !!payment;
+  const needsPayment = isPaid && !hasPaid && !isEnrolled;
 
   return (
     <div className="bg-card border border-border rounded-xl p-6 shadow-lg sticky top-24">
@@ -126,8 +132,20 @@ const EnrollmentCard = ({
           )}
         </div>
 
+        {/* Payment gate for paid courses */}
+        {needsPayment && user && (
+          <PaymentGate
+            courseId={courseId}
+            courseName={courseName}
+            price={price}
+            onPaymentComplete={() => {
+              queryClient.invalidateQueries({ queryKey: ["payment", courseId] });
+            }}
+          />
+        )}
+
         {/* Urgency */}
-        {!isEnrolled && originalPrice && !isFree && (
+        {!isEnrolled && originalPrice && !isFree && !needsPayment && (
           <div className="bg-accent/10 border border-accent/20 rounded-lg p-3">
             <p className="text-accent font-medium text-sm text-center">
               🔥 Limited time offer! Enroll now and save
@@ -142,12 +160,18 @@ const EnrollmentCard = ({
               <PlayCircle className="w-5 h-5 mr-2" />
               Continue Learning
             </Button>
+          ) : needsPayment ? (
+            !user && (
+              <Button variant="hero" size="xl" className="w-full" onClick={() => navigate("/auth")}>
+                Sign In to Enroll
+              </Button>
+            )
           ) : (
             <>
-              <Button 
-                variant="hero" 
-                size="xl" 
-                className="w-full" 
+              <Button
+                variant="hero"
+                size="xl"
+                className="w-full"
                 onClick={handleEnroll}
                 disabled={enrollMutation.isPending}
               >
@@ -162,7 +186,7 @@ const EnrollmentCard = ({
           )}
         </div>
 
-        {!isEnrolled && (
+        {!isEnrolled && !needsPayment && (
           <p className="text-center text-sm text-muted-foreground">
             30-Day Money-Back Guarantee
           </p>
@@ -186,15 +210,13 @@ const EnrollmentCard = ({
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Duration</span>
             <span className="font-medium text-foreground flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              {duration}
+              <Clock className="w-4 h-4" />{duration}
             </span>
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Students</span>
             <span className="font-medium text-foreground flex items-center gap-1">
-              <Users className="w-4 h-4" />
-              {students.toLocaleString()}
+              <Users className="w-4 h-4" />{students.toLocaleString()}
             </span>
           </div>
           <div className="flex items-center justify-between text-sm">
