@@ -153,8 +153,10 @@ const InstructorCourses = () => {
       category: course.category || "",
       level: course.level || "Beginner",
       price: course.price?.toString() || "",
+      original_price: course.original_price?.toString() || "",
       duration: course.duration || "",
       thumbnail_url: course.thumbnail_url || "",
+      preview_video_url: course.preview_video_url || "",
     });
     setIsDialogOpen(true);
   };
