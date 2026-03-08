@@ -964,7 +964,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      certificate_verification: {
+        Row: {
+          certificate_number: string | null
+          course_name: string | null
+          instructor_name: string | null
+          is_revoked: boolean | null
+          issued_at: string | null
+          recipient_name: string | null
+        }
+        Insert: {
+          certificate_number?: string | null
+          course_name?: string | null
+          instructor_name?: string | null
+          is_revoked?: never
+          issued_at?: string | null
+          recipient_name?: string | null
+        }
+        Update: {
+          certificate_number?: string | null
+          course_name?: string | null
+          instructor_name?: string | null
+          is_revoked?: never
+          issued_at?: string | null
+          recipient_name?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_and_award_badges: {
