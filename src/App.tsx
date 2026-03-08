@@ -26,6 +26,7 @@ import InstructorAnalytics from "./pages/instructor/Analytics";
 import InstructorMessages from "./pages/instructor/Messages";
 import MyGrades from "./pages/MyGrades";
 import CertificateVerify from "./pages/CertificateVerify";
+import ResetPassword from "./pages/ResetPassword";
 
 const queryClient = new QueryClient();
 
