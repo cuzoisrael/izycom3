@@ -456,7 +456,18 @@ const Courses = () => {
                           {course.level && (
                             <Badge variant="secondary" className="absolute top-3 right-3">{course.level}</Badge>
                           )}
-                        </div>
+                          </div>
+
+                          {/* Progress bar for enrolled users */}
+                          {userEnrollments?.[course.id] && (
+                            <div className="mb-4">
+                              <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                                <span>{userEnrollments[course.id].completed ? "Completed ✓" : "In Progress"}</span>
+                                <span>{userEnrollments[course.id].progress}%</span>
+                              </div>
+                              <Progress value={userEnrollments[course.id].progress} className="h-2" />
+                            </div>
+                          )}
                         <CardContent className="p-5">
                           <h3 className="font-semibold text-foreground text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
                             {course.title}
