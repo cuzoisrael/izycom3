@@ -301,7 +301,16 @@ const CourseDetail = () => {
               </div>
 
               {/* Curriculum */}
-              <CurriculumSection courseContent={courseContent || []} />
+              {isEnrolled ? (
+                <LessonPlayer
+                  courseId={course.id}
+                  courseName={course.title}
+                  lessons={courseContent || []}
+                  isEnrolled={true}
+                />
+              ) : (
+                <CurriculumSection courseContent={courseContent || []} />
+              )}
 
               {/* Quizzes */}
               <QuizSection courseId={course.id} />
