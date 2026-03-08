@@ -39,6 +39,9 @@ const Header = () => {
           <a href="/#categories" className="text-muted-foreground hover:text-primary font-medium transition-colors">Categories</a>
           <Link to="/about" className="text-muted-foreground hover:text-primary font-medium transition-colors">About</Link>
           <Link to="/contact" className="text-muted-foreground hover:text-primary font-medium transition-colors">Contact</Link>
+          <Link to="/grc" className="text-muted-foreground hover:text-primary font-medium transition-colors flex items-center gap-1">
+            <ShieldCheck className="w-4 h-4" /> GRC
+          </Link>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
