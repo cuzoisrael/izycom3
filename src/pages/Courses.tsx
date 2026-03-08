@@ -1,10 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -52,12 +54,15 @@ const DURATIONS = [
 ];
 
 const Courses = () => {
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedLevel, setSelectedLevel] = useState("All Levels");
   const [selectedDuration, setSelectedDuration] = useState("all");
   const [priceRange, setPriceRange] = useState([0, 1000]);
   const [priceTab, setPriceTab] = useState("all");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["all-courses"],
@@ -108,6 +113,40 @@ const Courses = () => {
       return map;
     },
   });
+
+  // Fetch user's enrollments with progress
+  const { data: userEnrollments } = useQuery({
+    queryKey: ["user-enrollments-progress", user?.id],
+    queryFn: async () => {
+      if (!user) return {};
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("course_id, progress, completed_at")
+        .eq("user_id", user.id);
+      if (error) throw error;
+      const map: Record<string, { progress: number; completed: boolean }> = {};
+      data?.forEach((e) => {
+        map[e.course_id] = { progress: e.progress || 0, completed: !!e.completed_at };
+      });
+      return map;
+    },
+    enabled: !!user,
+  });
+
+  // Search suggestions
+  const searchSuggestions = useMemo(() => {
+    if (!courses || searchQuery.length < 2) return [];
+    const q = searchQuery.toLowerCase();
+    return courses
+      .filter(
+        (c) =>
+          c.title.toLowerCase().includes(q) ||
+          c.instructor_name?.toLowerCase().includes(q) ||
+          c.category?.toLowerCase().includes(q)
+      )
+      .slice(0, 5)
+      .map((c) => ({ id: c.id, title: c.title, category: c.category, instructor: c.instructor_name }));
+  }, [courses, searchQuery]);
 
   const parseDuration = (duration: string | null): number => {
     if (!duration) return 0;
@@ -187,18 +226,43 @@ const Courses = () => {
             to enhance your skills and advance your career.
           </p>
 
-          {/* Search Bar */}
-          <div className="mt-8 max-w-2xl">
+          {/* Search Bar with Autocomplete */}
+          <div className="mt-8 max-w-2xl relative" ref={searchRef}>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search courses by title, description, or instructor..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                 className="pl-12 h-14 text-lg bg-background border-0"
               />
             </div>
+            {/* Autocomplete Dropdown */}
+            {showSuggestions && searchSuggestions.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 overflow-hidden">
+                {searchSuggestions.map((s) => (
+                  <Link
+                    key={s.id}
+                    to={`/course/${s.id}`}
+                    className="flex items-center justify-between px-4 py-3 hover:bg-muted transition-colors border-b border-border last:border-0"
+                  >
+                    <div>
+                      <p className="font-medium text-foreground text-sm">{s.title}</p>
+                      <p className="text-xs text-muted-foreground">{s.instructor}</p>
+                    </div>
+                    {s.category && (
+                      <Badge variant="secondary" className="text-xs">{s.category}</Badge>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -392,7 +456,18 @@ const Courses = () => {
                           {course.level && (
                             <Badge variant="secondary" className="absolute top-3 right-3">{course.level}</Badge>
                           )}
-                        </div>
+                          </div>
+
+                          {/* Progress bar for enrolled users */}
+                          {userEnrollments?.[course.id] && (
+                            <div className="mb-4">
+                              <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                                <span>{userEnrollments[course.id].completed ? "Completed ✓" : "In Progress"}</span>
+                                <span>{userEnrollments[course.id].progress}%</span>
+                              </div>
+                              <Progress value={userEnrollments[course.id].progress} className="h-2" />
+                            </div>
+                          )}
                         <CardContent className="p-5">
                           <h3 className="font-semibold text-foreground text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
                             {course.title}
