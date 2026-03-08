@@ -26,8 +26,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Search, Filter, X, Clock, Star, BookOpen, Heart } from "lucide-react";
+import { Search, Filter, X, Clock, Star, BookOpen, Heart, History } from "lucide-react";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { getRecentlyViewed } from "@/lib/recentlyViewed";
 
 const CATEGORIES = [
   "All Categories",
