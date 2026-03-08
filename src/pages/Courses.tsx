@@ -226,18 +226,43 @@ const Courses = () => {
             to enhance your skills and advance your career.
           </p>
 
-          {/* Search Bar */}
-          <div className="mt-8 max-w-2xl">
+          {/* Search Bar with Autocomplete */}
+          <div className="mt-8 max-w-2xl relative" ref={searchRef}>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search courses by title, description, or instructor..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                 className="pl-12 h-14 text-lg bg-background border-0"
               />
             </div>
+            {/* Autocomplete Dropdown */}
+            {showSuggestions && searchSuggestions.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 overflow-hidden">
+                {searchSuggestions.map((s) => (
+                  <Link
+                    key={s.id}
+                    to={`/course/${s.id}`}
+                    className="flex items-center justify-between px-4 py-3 hover:bg-muted transition-colors border-b border-border last:border-0"
+                  >
+                    <div>
+                      <p className="font-medium text-foreground text-sm">{s.title}</p>
+                      <p className="text-xs text-muted-foreground">{s.instructor}</p>
+                    </div>
+                    {s.category && (
+                      <Badge variant="secondary" className="text-xs">{s.category}</Badge>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
