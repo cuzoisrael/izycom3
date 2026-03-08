@@ -26,7 +26,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Search, Filter, X, Clock, Star, BookOpen } from "lucide-react";
+import { Search, Filter, X, Clock, Star, BookOpen, Heart } from "lucide-react";
+import { useBookmarks } from "@/hooks/useBookmarks";
 
 const CATEGORIES = [
   "All Categories",
@@ -55,6 +56,7 @@ const DURATIONS = [
 
 const Courses = () => {
   const { user } = useAuth();
+  const { bookmarkedIds, toggleBookmark } = useBookmarks();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedLevel, setSelectedLevel] = useState("All Levels");
@@ -210,6 +212,12 @@ const Courses = () => {
 
   const freeCount = courses?.filter((c) => Number(c.price) === 0).length || 0;
   const premiumCount = courses?.filter((c) => Number(c.price) > 0).length || 0;
+  const wishlistCount = courses?.filter((c) => bookmarkedIds.has(c.id)).length || 0;
+
+  // Apply wishlist filter on top of other filters
+  const displayedCourses = priceTab === "wishlist" 
+    ? filteredCourses.filter((c) => bookmarkedIds.has(c.id))
+    : filteredCourses;
 
   return (
     <div className="min-h-screen bg-background">
@@ -277,6 +285,12 @@ const Courses = () => {
                 <TabsTrigger value="all">All Courses ({courses?.length || 0})</TabsTrigger>
                 <TabsTrigger value="free">Free ({freeCount})</TabsTrigger>
                 <TabsTrigger value="premium">Premium ({premiumCount})</TabsTrigger>
+                {user && (
+                  <TabsTrigger value="wishlist">
+                    <Heart className="w-4 h-4 mr-1" />
+                    Wishlist ({wishlistCount})
+                  </TabsTrigger>
+                )}
               </TabsList>
             </Tabs>
           </div>
@@ -386,7 +400,7 @@ const Courses = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between mb-6">
                 <p className="text-muted-foreground">
-                  {isLoading ? <Skeleton className="h-5 w-32" /> : `${filteredCourses.length} courses found`}
+                  {isLoading ? <Skeleton className="h-5 w-32" /> : `${displayedCourses.length} courses found`}
                 </p>
                 <Select defaultValue="newest">
                   <SelectTrigger className="w-48">
@@ -414,7 +428,7 @@ const Courses = () => {
                     </Card>
                   ))}
                 </div>
-              ) : filteredCourses.length === 0 ? (
+              ) : displayedCourses.length === 0 ? (
                 <Card className="p-12 text-center">
                   <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
                     <BookOpen className="w-8 h-8 text-muted-foreground" />
@@ -425,7 +439,7 @@ const Courses = () => {
                 </Card>
               ) : (
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {filteredCourses.map((course) => {
+                  {displayedCourses.map((course) => {
                     const rating = ratingsMap?.[course.id];
                     const enrollCount = enrollmentMap?.[course.id] || 0;
                     const avgRating = rating ? rating.avg.toFixed(1) : null;
@@ -455,6 +469,21 @@ const Courses = () => {
                           </div>
                           {course.level && (
                             <Badge variant="secondary" className="absolute top-3 right-3">{course.level}</Badge>
+                          )}
+                          {user && (
+                            <button
+                              onClick={(e) => { e.preventDefault(); toggleBookmark(course.id); }}
+                              className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center hover:bg-background transition-colors"
+                              aria-label={bookmarkedIds.has(course.id) ? "Remove from wishlist" : "Add to wishlist"}
+                            >
+                              <Heart
+                                className={`w-4 h-4 transition-colors ${
+                                  bookmarkedIds.has(course.id)
+                                    ? "fill-destructive text-destructive"
+                                    : "text-muted-foreground"
+                                }`}
+                              />
+                            </button>
                           )}
                           </div>
 
