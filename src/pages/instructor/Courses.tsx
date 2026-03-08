@@ -39,8 +39,10 @@ const InstructorCourses = () => {
     category: "",
     level: "Beginner",
     price: "",
+    original_price: "",
     duration: "",
     thumbnail_url: "",
+    preview_video_url: "",
   });
 
   const { data: courses, isLoading } = useQuery({
@@ -87,8 +89,10 @@ const InstructorCourses = () => {
         category: formData.category,
         level: formData.level,
         price: parseFloat(formData.price) || 0,
+        original_price: formData.original_price ? parseFloat(formData.original_price) : null,
         duration: formData.duration,
         thumbnail_url: formData.thumbnail_url,
+        preview_video_url: formData.preview_video_url || null,
         instructor_id: user.id,
       };
 
@@ -115,8 +119,10 @@ const InstructorCourses = () => {
         category: "",
         level: "Beginner",
         price: "",
+        original_price: "",
         duration: "",
         thumbnail_url: "",
+        preview_video_url: "",
       });
       toast({ title: editingCourse ? "Course updated!" : "Course created!" });
     },
@@ -147,8 +153,10 @@ const InstructorCourses = () => {
       category: course.category || "",
       level: course.level || "Beginner",
       price: course.price?.toString() || "",
+      original_price: course.original_price?.toString() || "",
       duration: course.duration || "",
       thumbnail_url: course.thumbnail_url || "",
+      preview_video_url: course.preview_video_url || "",
     });
     setIsDialogOpen(true);
   };
@@ -173,8 +181,10 @@ const InstructorCourses = () => {
                   category: "",
                   level: "Beginner",
                   price: "",
+                  original_price: "",
                   duration: "",
                   thumbnail_url: "",
+                  preview_video_url: "",
                 });
               }}>
                 <Plus className="w-4 h-4 mr-2" />
@@ -238,15 +248,34 @@ const InstructorCourses = () => {
                       type="number"
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                      placeholder="0.00"
+                      placeholder="0.00 (0 = free)"
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label>Original Price ($)</Label>
+                    <Input
+                      type="number"
+                      value={formData.original_price}
+                      onChange={(e) => setFormData({ ...formData, original_price: e.target.value })}
+                      placeholder="Optional - shows discount"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Duration</Label>
                     <Input
                       value={formData.duration}
                       onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                       placeholder="e.g., 10 hours"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Preview Video URL</Label>
+                    <Input
+                      value={formData.preview_video_url}
+                      onChange={(e) => setFormData({ ...formData, preview_video_url: e.target.value })}
+                      placeholder="YouTube or Vimeo URL"
                     />
                   </div>
                 </div>

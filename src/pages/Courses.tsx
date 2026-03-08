@@ -27,13 +27,16 @@ import { Search, Filter, X, Clock, Users, Star, BookOpen } from "lucide-react";
 
 const CATEGORIES = [
   "All Categories",
-  "Project Management",
-  "HSE & Safety",
-  "Quality Management",
-  "Risk Management",
-  "Leadership",
-  "Technical Skills",
-  "Compliance",
+  "Computer Science",
+  "Data Science",
+  "Web Development",
+  "Business",
+  "Finance",
+  "Economics",
+  "Marketing",
+  "Cybersecurity",
+  "Psychology",
+  "Personal Development",
 ];
 
 const LEVELS = ["All Levels", "Beginner", "Intermediate", "Advanced"];

@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateCertificatePDF } from "@/lib/generateCertificate";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, Download, ExternalLink } from "lucide-react";
+import { Award, Download, ExternalLink, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
@@ -30,7 +30,6 @@ const CertificateCard = ({ enrollment, user, profileName }: CertificateCardProps
     ? new Date(enrollment.completed_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
     : new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-  // Check for existing certificate
   const { data: certificate } = useQuery({
     queryKey: ["certificate", enrollment.course_id, user.id],
     queryFn: async () => {
@@ -44,9 +43,40 @@ const CertificateCard = ({ enrollment, user, profileName }: CertificateCardProps
     },
   });
 
-  // Issue certificate if not already done
+  // Check if course has quizzes and if student passed all of them
+  const { data: quizStatus } = useQuery({
+    queryKey: ["quiz-pass-status", enrollment.course_id, user.id],
+    queryFn: async () => {
+      const { data: quizzes } = await supabase
+        .from("quizzes")
+        .select("id")
+        .eq("course_id", enrollment.course_id)
+        .eq("is_published", true);
+
+      if (!quizzes || quizzes.length === 0) {
+        return { hasQuizzes: false, allPassed: true, total: 0, passed: 0 };
+      }
+
+      const quizIds = quizzes.map(q => q.id);
+      const { data: attempts } = await supabase
+        .from("quiz_attempts")
+        .select("quiz_id, passed")
+        .eq("user_id", user.id)
+        .in("quiz_id", quizIds)
+        .eq("passed", true);
+
+      const passedQuizIds = new Set(attempts?.map(a => a.quiz_id) || []);
+      const allPassed = quizIds.every(id => passedQuizIds.has(id));
+
+      return { hasQuizzes: true, allPassed, total: quizIds.length, passed: passedQuizIds.size };
+    },
+  });
+
+  const canIssueCertificate = quizStatus?.allPassed !== false;
+
   const issueCert = useMutation({
     mutationFn: async () => {
+      if (!canIssueCertificate) throw new Error("You must pass all quizzes before receiving a certificate.");
       const certNumber = `IZY-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const { data, error } = await supabase
         .from("certificates")
@@ -66,7 +96,6 @@ const CertificateCard = ({ enrollment, user, profileName }: CertificateCardProps
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["certificate", enrollment.course_id] });
-      // Download PDF
       generateCertificatePDF({
         recipientName,
         courseName: enrollment.courses.title,
@@ -77,11 +106,10 @@ const CertificateCard = ({ enrollment, user, profileName }: CertificateCardProps
       toast.success("Certificate issued and downloaded!");
     },
     onError: (error) => {
-      // If duplicate, just download
       if (String(error).includes("duplicate")) {
         toast.info("Certificate already exists. Downloading...");
       } else {
-        toast.error("Failed to issue certificate");
+        toast.error(error.message || "Failed to issue certificate");
       }
     },
   });
@@ -127,15 +155,34 @@ const CertificateCard = ({ enrollment, user, profileName }: CertificateCardProps
           )}
         </div>
 
+        {/* Quiz requirement warning */}
+        {!canIssueCertificate && !certificate && (
+          <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mb-4">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="text-sm">
+              <p className="font-medium text-amber-800 dark:text-amber-200">Quiz Required</p>
+              <p className="text-amber-700 dark:text-amber-300">
+                You must pass all course quizzes before receiving your certificate.
+                {quizStatus?.hasQuizzes && (
+                  <span className="block mt-1">Progress: {quizStatus.passed}/{quizStatus.total} quizzes passed</span>
+                )}
+              </p>
+              <Button variant="outline" size="sm" className="mt-2" asChild>
+                <Link to={`/course/${enrollment.course_id}`}>Go to Course Quizzes</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex gap-2">
           <Button
             variant="accent"
             className="flex-1 gap-2"
             onClick={handleDownload}
-            disabled={issueCert.isPending}
+            disabled={issueCert.isPending || (!canIssueCertificate && !certificate)}
           >
             <Download className="w-4 h-4" />
-            {issueCert.isPending ? "Issuing..." : "Download"}
+            {issueCert.isPending ? "Issuing..." : !canIssueCertificate && !certificate ? "Pass Quizzes First" : "Download"}
           </Button>
           {certificate && (
             <Button variant="outline" size="icon" asChild>
