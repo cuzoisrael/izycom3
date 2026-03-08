@@ -285,6 +285,44 @@ const Courses = () => {
         </div>
       </section>
 
+      {/* Recently Viewed */}
+      {recentlyViewedCourses.length > 0 && (
+        <section className="py-8 border-b border-border">
+          <div className="container mx-auto px-4">
+            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2 mb-4">
+              <History className="w-5 h-5" />
+              Recently Viewed
+            </h2>
+            <div className="flex gap-4 overflow-x-auto pb-2">
+              {recentlyViewedCourses.map((course: any) => (
+                <Link
+                  key={course.id}
+                  to={`/course/${course.id}`}
+                  className="shrink-0 w-56 group"
+                >
+                  <div className="aspect-video rounded-lg overflow-hidden bg-muted mb-2">
+                    {course.thumbnail_url ? (
+                      <img
+                        src={course.thumbnail_url}
+                        alt={course.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BookOpen className="w-8 h-8 text-muted-foreground" />
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                    {course.title}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Main Content */}
       <section className="py-12">
         <div className="container mx-auto px-4">
