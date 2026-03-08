@@ -470,6 +470,21 @@ const Courses = () => {
                           {course.level && (
                             <Badge variant="secondary" className="absolute top-3 right-3">{course.level}</Badge>
                           )}
+                          {user && (
+                            <button
+                              onClick={(e) => { e.preventDefault(); toggleBookmark(course.id); }}
+                              className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center hover:bg-background transition-colors"
+                              aria-label={bookmarkedIds.has(course.id) ? "Remove from wishlist" : "Add to wishlist"}
+                            >
+                              <Heart
+                                className={`w-4 h-4 transition-colors ${
+                                  bookmarkedIds.has(course.id)
+                                    ? "fill-destructive text-destructive"
+                                    : "text-muted-foreground"
+                                }`}
+                              />
+                            </button>
+                          )}
                           </div>
 
                           {/* Progress bar for enrolled users */}
