@@ -285,6 +285,12 @@ const Courses = () => {
                 <TabsTrigger value="all">All Courses ({courses?.length || 0})</TabsTrigger>
                 <TabsTrigger value="free">Free ({freeCount})</TabsTrigger>
                 <TabsTrigger value="premium">Premium ({premiumCount})</TabsTrigger>
+                {user && (
+                  <TabsTrigger value="wishlist">
+                    <Heart className="w-4 h-4 mr-1" />
+                    Wishlist ({wishlistCount})
+                  </TabsTrigger>
+                )}
               </TabsList>
             </Tabs>
           </div>
