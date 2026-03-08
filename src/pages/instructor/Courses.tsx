@@ -181,8 +181,10 @@ const InstructorCourses = () => {
                   category: "",
                   level: "Beginner",
                   price: "",
+                  original_price: "",
                   duration: "",
                   thumbnail_url: "",
+                  preview_video_url: "",
                 });
               }}>
                 <Plus className="w-4 h-4 mr-2" />
