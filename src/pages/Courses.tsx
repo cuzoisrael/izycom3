@@ -323,6 +323,15 @@ const Courses = () => {
         </section>
       )}
 
+      {/* AI Recommendations */}
+      {user && courses && (
+        <section className="py-8 border-b border-border">
+          <div className="container mx-auto px-4">
+            <CourseRecommendations courses={courses} variant="horizontal" />
+          </div>
+        </section>
+      )}
+
       {/* Main Content */}
       <section className="py-12">
         <div className="container mx-auto px-4">
