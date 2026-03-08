@@ -21,6 +21,7 @@ const menuItems = [
   { title: "Students", url: "/instructor/students", icon: Users },
   { title: "Quizzes", url: "/instructor/quizzes", icon: FileQuestion },
   { title: "Analytics", url: "/instructor/analytics", icon: BarChart3 },
+  { title: "Messages", url: "/instructor/messages", icon: Megaphone },
 ];
 
 const InstructorSidebar = () => {
