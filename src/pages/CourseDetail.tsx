@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import VideoPlayer from "@/components/course/VideoPlayer";
 import CurriculumSection from "@/components/course/CurriculumSection";
+import LessonPlayer from "@/components/course/LessonPlayer";
 import InstructorBio from "@/components/course/InstructorBio";
 import ReviewsSection from "@/components/course/ReviewsSection";
 import EnrollmentCard from "@/components/course/EnrollmentCard";
@@ -70,6 +71,21 @@ const CourseDetail = () => {
       return count || 0;
     },
     enabled: !!id,
+  });
+
+  const { data: isEnrolled } = useQuery({
+    queryKey: ["enrollment", id, user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("id")
+        .eq("course_id", id!)
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+    enabled: !!id && !!user,
   });
 
   if (courseLoading || contentLoading) {
@@ -285,7 +301,16 @@ const CourseDetail = () => {
               </div>
 
               {/* Curriculum */}
-              <CurriculumSection courseContent={courseContent || []} />
+              {isEnrolled ? (
+                <LessonPlayer
+                  courseId={course.id}
+                  courseName={course.title}
+                  lessons={courseContent || []}
+                  isEnrolled={true}
+                />
+              ) : (
+                <CurriculumSection courseContent={courseContent || []} />
+              )}
 
               {/* Quizzes */}
               <QuizSection courseId={course.id} />

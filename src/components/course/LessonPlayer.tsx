@@ -19,11 +19,12 @@ interface Lesson {
 
 interface LessonPlayerProps {
   courseId: string;
+  courseName: string;
   lessons: Lesson[];
   isEnrolled: boolean;
 }
 
-const LessonPlayer = ({ courseId, lessons, isEnrolled }: LessonPlayerProps) => {
+const LessonPlayer = ({ courseId, courseName, lessons, isEnrolled }: LessonPlayerProps) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(
@@ -66,6 +67,20 @@ const LessonPlayer = ({ courseId, lessons, isEnrolled }: LessonPlayerProps) => {
         title: "Lesson completed!",
         description: "Your progress has been updated.",
       });
+
+      // Check if this was the last lesson — send completion email
+      const newCompletedCount = completedLessons.length + 1;
+      if (newCompletedCount >= lessons.length && user) {
+        supabase.functions.invoke("send-enrollment-email", {
+          body: {
+            type: "completion",
+            courseId,
+            courseName,
+            userEmail: user.email,
+            userName: user.user_metadata?.full_name || user.email?.split("@")[0],
+          },
+        }).catch(() => {/* non-critical */});
+      }
     },
     onError: (error: any) => {
       // Handle duplicate entry (already completed)
