@@ -104,11 +104,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
-    setIsAdmin(false);
+    setUserRole("user");
+  };
+
+  const logAudit = async (action: string, targetType: string, targetId?: string, metadata?: Record<string, unknown>) => {
+    if (!user) return;
+    await supabase.from("audit_logs").insert({
+      user_id: user.id,
+      action,
+      target_type: targetType,
+      target_id: targetId || null,
+      metadata: metadata || {},
+    });
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isAdmin, isLoading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, isAdmin, isSuperAdmin, isInstructor, isSupport, userRole, isLoading, signIn, signUp, signOut, logAudit }}>
       {children}
     </AuthContext.Provider>
   );
