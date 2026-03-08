@@ -73,6 +73,21 @@ const CourseDetail = () => {
     enabled: !!id,
   });
 
+  const { data: isEnrolled } = useQuery({
+    queryKey: ["enrollment", id, user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("id")
+        .eq("course_id", id!)
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+    enabled: !!id && !!user,
+  });
+
   if (courseLoading || contentLoading) {
     return (
       <div className="min-h-screen bg-background">
