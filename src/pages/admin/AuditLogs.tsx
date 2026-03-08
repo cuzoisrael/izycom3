@@ -39,7 +39,7 @@ const AuditLogs = () => {
 
     if (data) {
       // Fetch profile names for user_ids
-      const userIds = [...new Set(data.map((l: any) => l.user_id))];
+      const userIds = [...new Set(data.map((l: any) => l.user_id))] as string[];
       const { data: profiles } = await supabase
         .from("profiles")
         .select("user_id, full_name")
