@@ -29,6 +29,7 @@ import {
 import { Search, Filter, X, Clock, Star, BookOpen, Heart, History } from "lucide-react";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { getRecentlyViewed } from "@/lib/recentlyViewed";
+import CourseRecommendations from "@/components/course/CourseRecommendations";
 
 const CATEGORIES = [
   "All Categories",
