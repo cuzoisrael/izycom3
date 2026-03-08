@@ -1,16 +1,20 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Bot, User, ShieldCheck, AlertTriangle, FileText, BarChart3, Loader2, Trash2 } from "lucide-react";
+import { Send, Bot, User, ShieldCheck, AlertTriangle, FileText, BarChart3, Loader2, Trash2, Plus, MessageSquare, Clock } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+import { formatDistanceToNow } from "date-fns";
 
 type Msg = { role: "user" | "assistant"; content: string };
+type Conversation = { id: string; title: string; created_at: string; updated_at: string };
 
 const GRC_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/grc-chat`;
 
@@ -22,17 +26,80 @@ const QUICK_PROMPTS = [
 ];
 
 const GRC = () => {
+  const { user, isLoading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeConvoId, setActiveConvoId] = useState<string | null>(null);
+  const [loadingConvos, setLoadingConvos] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Auth gate
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    if (!authLoading && !user) navigate("/auth");
+  }, [user, authLoading, navigate]);
+
+  // Auto-scroll
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages]);
+
+  // Load conversations list
+  const loadConversations = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("grc_conversations")
+      .select("id, title, created_at, updated_at")
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    if (data) setConversations(data);
+    setLoadingConvos(false);
+  }, [user]);
+
+  useEffect(() => { loadConversations(); }, [loadConversations]);
+
+  // Load messages for a conversation
+  const loadMessages = useCallback(async (convoId: string) => {
+    const { data } = await supabase
+      .from("grc_messages")
+      .select("role, content")
+      .eq("conversation_id", convoId)
+      .order("created_at", { ascending: true });
+    if (data) setMessages(data.map(m => ({ role: m.role as "user" | "assistant", content: m.content })));
+    setActiveConvoId(convoId);
+  }, []);
+
+  const saveMessage = async (convoId: string, role: string, content: string) => {
+    await supabase.from("grc_messages").insert({ conversation_id: convoId, role, content });
+  };
+
+  const createConversation = async (firstMsg: string): Promise<string | null> => {
+    if (!user) return null;
+    const title = firstMsg.slice(0, 80) + (firstMsg.length > 80 ? "..." : "");
+    const { data, error } = await supabase
+      .from("grc_conversations")
+      .insert({ user_id: user.id, title })
+      .select("id")
+      .single();
+    if (error || !data) { toast.error("Failed to create conversation"); return null; }
+    await loadConversations();
+    return data.id;
+  };
+
+  const startNewChat = () => {
+    setActiveConvoId(null);
+    setMessages([]);
+    setInput("");
+  };
+
+  const deleteConversation = async (convoId: string) => {
+    await supabase.from("grc_conversations").delete().eq("id", convoId);
+    if (activeConvoId === convoId) startNewChat();
+    await loadConversations();
+  };
 
   const streamChat = async (allMessages: Msg[]) => {
     const resp = await fetch(GRC_CHAT_URL, {
@@ -50,7 +117,6 @@ const GRC = () => {
       if (resp.status === 402) throw new Error("AI credits exhausted. Please contact admin.");
       throw new Error(err.error || "Request failed");
     }
-
     if (!resp.body) throw new Error("No response stream");
 
     const reader = resp.body.getReader();
@@ -63,10 +129,10 @@ const GRC = () => {
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
 
-      let newlineIdx: number;
-      while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
-        let line = buffer.slice(0, newlineIdx);
-        buffer = buffer.slice(newlineIdx + 1);
+      let idx: number;
+      while ((idx = buffer.indexOf("\n")) !== -1) {
+        let line = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 1);
         if (line.endsWith("\r")) line = line.slice(0, -1);
         if (!line.startsWith("data: ")) continue;
         const jsonStr = line.slice(6).trim();
@@ -90,6 +156,7 @@ const GRC = () => {
         }
       }
     }
+    return assistantContent;
   };
 
   const send = async (text: string) => {
@@ -101,7 +168,26 @@ const GRC = () => {
     setIsLoading(true);
 
     try {
-      await streamChat(updated);
+      // Create or reuse conversation
+      let convoId = activeConvoId;
+      if (!convoId) {
+        convoId = await createConversation(text.trim());
+        if (!convoId) { setIsLoading(false); return; }
+        setActiveConvoId(convoId);
+      }
+
+      // Save user message
+      await saveMessage(convoId, "user", text.trim());
+
+      // Stream AI response
+      const aiContent = await streamChat(updated);
+
+      // Save assistant message & update conversation timestamp
+      if (aiContent) {
+        await saveMessage(convoId, "assistant", aiContent);
+        await supabase.from("grc_conversations").update({ updated_at: new Date().toISOString() }).eq("id", convoId);
+        await loadConversations();
+      }
     } catch (e: any) {
       toast.error(e.message || "Failed to get response");
     } finally {
@@ -110,137 +196,184 @@ const GRC = () => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      send(input);
-    }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 pt-20 pb-0 flex flex-col">
-        <div className="container mx-auto px-4 flex-1 flex flex-col max-w-5xl" style={{ height: "calc(100vh - 5rem)" }}>
-          {/* Header Bar */}
-          <div className="flex items-center justify-between py-4 border-b border-border shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-foreground">IZY-GRC-AI</h1>
-                <p className="text-xs text-muted-foreground">Governance, Risk & Compliance Co-Pilot</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-xs border-accent text-accent">AI-Powered</Badge>
-              {messages.length > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setMessages([])} className="text-muted-foreground hover:text-destructive">
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
+      <main className="flex-1 pt-20 pb-0 flex" style={{ height: "100vh" }}>
+        {/* Sidebar - Conversation History */}
+        <div className="hidden lg:flex w-72 border-r border-border flex-col bg-card pt-20 fixed top-0 left-0 h-full z-40">
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            <h2 className="font-semibold text-sm text-foreground">Chat History</h2>
+            <Button variant="ghost" size="icon" onClick={startNewChat} className="h-8 w-8">
+              <Plus className="w-4 h-4" />
+            </Button>
           </div>
-
-          {/* Chat Area */}
-          <div className="flex-1 overflow-hidden flex flex-col min-h-0">
-            <ScrollArea className="flex-1" ref={scrollRef}>
-              <div className="py-6 space-y-6">
-                {messages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-16 gap-6">
-                    <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center">
-                      <ShieldCheck className="w-10 h-10 text-primary" />
-                    </div>
-                    <div className="text-center max-w-lg">
-                      <h2 className="text-xl font-bold text-foreground mb-2">Welcome to IZY-GRC-AI</h2>
-                      <p className="text-muted-foreground text-sm">
-                        Your intelligent GRC co-pilot for Oil & Gas, Real Estate, ICT, and Agriculture sectors. 
-                        Ask about risk assessments, compliance audits, policy drafts, regulatory intelligence, and more.
+          <ScrollArea className="flex-1">
+            <div className="p-2 space-y-1">
+              {loadingConvos ? (
+                <div className="flex justify-center p-4"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground" /></div>
+              ) : conversations.length === 0 ? (
+                <p className="text-xs text-muted-foreground text-center p-4">No conversations yet</p>
+              ) : (
+                conversations.map((c) => (
+                  <div
+                    key={c.id}
+                    className={`group flex items-center gap-2 px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
+                      activeConvoId === c.id ? "bg-primary/10 text-primary" : "hover:bg-muted text-foreground"
+                    }`}
+                    onClick={() => loadMessages(c.id)}
+                  >
+                    <MessageSquare className="w-4 h-4 shrink-0 opacity-60" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm truncate font-medium">{c.title}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {formatDistanceToNow(new Date(c.updated_at), { addSuffix: true })}
                       </p>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
-                      {QUICK_PROMPTS.map((qp) => (
-                        <button
-                          key={qp.label}
-                          onClick={() => send(qp.prompt)}
-                          className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-sm transition-all text-left group"
-                        >
-                          <qp.icon className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-medium text-sm text-foreground group-hover:text-primary transition-colors">{qp.label}</span>
-                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{qp.prompt}</p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0"
+                      onClick={(e) => { e.stopPropagation(); deleteConversation(c.id); }}
+                    >
+                      <Trash2 className="w-3 h-3 text-destructive" />
+                    </Button>
                   </div>
-                ) : (
-                  messages.map((msg, i) => (
-                    <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                      {msg.role === "assistant" && (
-                        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0 mt-1">
-                          <Bot className="w-4 h-4 text-primary-foreground" />
-                        </div>
-                      )}
-                      <Card className={`max-w-[85%] px-4 py-3 shadow-none ${
-                        msg.role === "user"
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-card border-border"
-                      }`}>
-                        {msg.role === "assistant" ? (
-                          <div className="prose prose-sm max-w-none text-foreground prose-headings:text-foreground prose-strong:text-foreground prose-code:text-accent prose-a:text-primary">
-                            <ReactMarkdown>{msg.content}</ReactMarkdown>
-                          </div>
-                        ) : (
-                          <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
-                        )}
-                      </Card>
-                      {msg.role === "user" && (
-                        <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0 mt-1">
-                          <User className="w-4 h-4 text-accent-foreground" />
-                        </div>
-                      )}
-                    </div>
-                  ))
-                )}
-                {isLoading && messages[messages.length - 1]?.role === "user" && (
-                  <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
-                      <Bot className="w-4 h-4 text-primary-foreground" />
-                    </div>
-                    <Card className="px-4 py-3 bg-card border-border shadow-none">
-                      <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                    </Card>
-                  </div>
-                )}
-              </div>
-            </ScrollArea>
+                ))
+              )}
+            </div>
+          </ScrollArea>
+        </div>
 
-            {/* Input */}
-            <div className="py-4 border-t border-border shrink-0">
-              <div className="flex gap-2 items-end">
-                <Textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Ask about risk assessments, compliance, policies, audits..."
-                  className="min-h-[48px] max-h-[120px] resize-none bg-card"
-                  rows={1}
-                  disabled={isLoading}
-                />
-                <Button
-                  onClick={() => send(input)}
-                  disabled={!input.trim() || isLoading}
-                  className="h-12 w-12 shrink-0"
-                  size="icon"
-                >
-                  <Send className="w-4 h-4" />
+        {/* Main Chat Area */}
+        <div className="flex-1 flex flex-col lg:ml-72">
+          <div className="container mx-auto px-4 flex-1 flex flex-col max-w-5xl" style={{ height: "calc(100vh - 5rem)" }}>
+            {/* Header Bar */}
+            <div className="flex items-center justify-between py-4 border-b border-border shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+                  <ShieldCheck className="w-5 h-5 text-primary-foreground" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold text-foreground">IZY-GRC-AI</h1>
+                  <p className="text-xs text-muted-foreground">Governance, Risk & Compliance Co-Pilot</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-xs border-accent text-accent">AI-Powered</Badge>
+                <Button variant="ghost" size="sm" onClick={startNewChat} className="text-muted-foreground">
+                  <Plus className="w-4 h-4 mr-1" /> New
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground mt-2 text-center">
-                IZY-GRC-AI provides guidance only — recommend consulting qualified legal counsel for binding interpretations.
-              </p>
+            </div>
+
+            {/* Chat Area */}
+            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+              <ScrollArea className="flex-1" ref={scrollRef}>
+                <div className="py-6 space-y-6">
+                  {messages.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-16 gap-6">
+                      <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <ShieldCheck className="w-10 h-10 text-primary" />
+                      </div>
+                      <div className="text-center max-w-lg">
+                        <h2 className="text-xl font-bold text-foreground mb-2">Welcome to IZY-GRC-AI</h2>
+                        <p className="text-muted-foreground text-sm">
+                          Your intelligent GRC co-pilot for Oil & Gas, Real Estate, ICT, and Agriculture sectors.
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
+                        {QUICK_PROMPTS.map((qp) => (
+                          <button
+                            key={qp.label}
+                            onClick={() => send(qp.prompt)}
+                            className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-sm transition-all text-left group"
+                          >
+                            <qp.icon className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                            <div>
+                              <span className="font-medium text-sm text-foreground group-hover:text-primary transition-colors">{qp.label}</span>
+                              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{qp.prompt}</p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    messages.map((msg, i) => (
+                      <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                        {msg.role === "assistant" && (
+                          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0 mt-1">
+                            <Bot className="w-4 h-4 text-primary-foreground" />
+                          </div>
+                        )}
+                        <Card className={`max-w-[85%] px-4 py-3 shadow-none ${
+                          msg.role === "user"
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-card border-border"
+                        }`}>
+                          {msg.role === "assistant" ? (
+                            <div className="prose prose-sm max-w-none text-foreground prose-headings:text-foreground prose-strong:text-foreground prose-code:text-accent prose-a:text-primary">
+                              <ReactMarkdown>{msg.content}</ReactMarkdown>
+                            </div>
+                          ) : (
+                            <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                          )}
+                        </Card>
+                        {msg.role === "user" && (
+                          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0 mt-1">
+                            <User className="w-4 h-4 text-accent-foreground" />
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                  {isLoading && messages[messages.length - 1]?.role === "user" && (
+                    <div className="flex gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
+                        <Bot className="w-4 h-4 text-primary-foreground" />
+                      </div>
+                      <Card className="px-4 py-3 bg-card border-border shadow-none">
+                        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                      </Card>
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
+
+              {/* Input */}
+              <div className="py-4 border-t border-border shrink-0">
+                <div className="flex gap-2 items-end">
+                  <Textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Ask about risk assessments, compliance, policies, audits..."
+                    className="min-h-[48px] max-h-[120px] resize-none bg-card"
+                    rows={1}
+                    disabled={isLoading}
+                  />
+                  <Button onClick={() => send(input)} disabled={!input.trim() || isLoading} className="h-12 w-12 shrink-0" size="icon">
+                    <Send className="w-4 h-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2 text-center">
+                  IZY-GRC-AI provides guidance only — recommend consulting qualified legal counsel for binding interpretations.
+                </p>
+              </div>
             </div>
           </div>
         </div>
