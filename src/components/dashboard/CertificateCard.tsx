@@ -104,6 +104,17 @@ const CertificateCard = ({ enrollment, user, profileName }: CertificateCardProps
         instructorName: enrollment.courses.instructor_name || undefined,
       });
       toast.success("Certificate issued and downloaded!");
+
+      // Send certificate notification email
+      supabase.functions.invoke("send-enrollment-email", {
+        body: {
+          type: "completion",
+          courseId: enrollment.course_id,
+          courseName: enrollment.courses.title,
+          userEmail: user.email,
+          userName: recipientName,
+        },
+      }).catch((err) => console.error("Failed to send certificate email:", err));
     },
     onError: (error) => {
       if (String(error).includes("duplicate")) {
