@@ -15,7 +15,7 @@ import logoIzycom from "@/assets/logo-izycom.png";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, isAdmin, signOut, isLoading } = useAuth();
+  const { user, isAdmin, isInstructor, signOut, isLoading } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
