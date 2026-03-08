@@ -109,7 +109,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logAudit = async (action: string, targetType: string, targetId?: string, metadata?: Record<string, unknown>) => {
     if (!user) return;
-    await supabase.from("audit_logs").insert({
+    await (supabase as any).from("audit_logs").insert({
       user_id: user.id,
       action,
       target_type: targetType,
