@@ -61,6 +61,7 @@ const App = () => (
             <Route path="/instructor/analytics" element={<InstructorAnalytics />} />
             <Route path="/instructor/messages" element={<InstructorMessages />} />
             <Route path="/verify/:certificateNumber" element={<CertificateVerify />} />
+            <Route path="/grc" element={<GRC />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

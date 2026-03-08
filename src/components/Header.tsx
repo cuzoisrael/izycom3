@@ -126,6 +126,9 @@ const Header = () => {
             <a href="/#categories" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Categories</a>
             <Link to="/about" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">About</Link>
             <Link to="/contact" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Contact</Link>
+            <Link to="/grc" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4" /> GRC AI
+            </Link>
             <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
               {user ? (
                 <>
