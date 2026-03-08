@@ -19,6 +19,7 @@ interface Lesson {
 
 interface LessonPlayerProps {
   courseId: string;
+  courseName: string;
   lessons: Lesson[];
   isEnrolled: boolean;
 }
