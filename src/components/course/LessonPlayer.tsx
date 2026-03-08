@@ -24,7 +24,7 @@ interface LessonPlayerProps {
   isEnrolled: boolean;
 }
 
-const LessonPlayer = ({ courseId, lessons, isEnrolled }: LessonPlayerProps) => {
+const LessonPlayer = ({ courseId, courseName, lessons, isEnrolled }: LessonPlayerProps) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(
