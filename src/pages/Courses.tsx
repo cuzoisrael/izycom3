@@ -400,7 +400,7 @@ const Courses = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between mb-6">
                 <p className="text-muted-foreground">
-                  {isLoading ? <Skeleton className="h-5 w-32" /> : `${filteredCourses.length} courses found`}
+                  {isLoading ? <Skeleton className="h-5 w-32" /> : `${displayedCourses.length} courses found`}
                 </p>
                 <Select defaultValue="newest">
                   <SelectTrigger className="w-48">
