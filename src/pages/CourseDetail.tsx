@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import VideoPlayer from "@/components/course/VideoPlayer";
 import CurriculumSection from "@/components/course/CurriculumSection";
+import LessonPlayer from "@/components/course/LessonPlayer";
 import InstructorBio from "@/components/course/InstructorBio";
 import ReviewsSection from "@/components/course/ReviewsSection";
 import EnrollmentCard from "@/components/course/EnrollmentCard";
