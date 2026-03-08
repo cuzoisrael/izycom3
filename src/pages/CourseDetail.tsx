@@ -353,6 +353,17 @@ const CourseDetail = () => {
           </div>
         </div>
       </section>
+      {/* AI Recommendations */}
+      <section className="py-12 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <CourseRecommendations
+            excludeIds={id ? [id] : []}
+            variant="grid"
+            title="Similar Courses"
+            maxItems={3}
+          />
+        </div>
+      </section>
 
       <Footer />
     </div>
