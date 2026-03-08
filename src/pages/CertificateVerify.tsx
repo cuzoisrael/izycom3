@@ -27,8 +27,8 @@ const CertificateVerify = () => {
     enabled: !!certificateNumber,
   });
 
-  const isValid = certificate && !certificate.revoked_at;
-  const isRevoked = certificate && certificate.revoked_at;
+  const isValid = certificate && !certificate.is_revoked;
+  const isRevoked = certificate && certificate.is_revoked;
 
   return (
     <div className="min-h-screen bg-background">
