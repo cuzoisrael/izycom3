@@ -722,6 +722,13 @@ export type Database = {
             referencedRelation: "quiz_options"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "quiz_answers_selected_option_id_fkey"
+            columns: ["selected_option_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_options_safe"
+            referencedColumns: ["id"]
+          },
         ]
       }
       quiz_attempts: {
@@ -964,7 +971,62 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      certificate_verification: {
+        Row: {
+          certificate_number: string | null
+          course_name: string | null
+          instructor_name: string | null
+          is_revoked: boolean | null
+          issued_at: string | null
+          recipient_name: string | null
+        }
+        Insert: {
+          certificate_number?: string | null
+          course_name?: string | null
+          instructor_name?: string | null
+          is_revoked?: never
+          issued_at?: string | null
+          recipient_name?: string | null
+        }
+        Update: {
+          certificate_number?: string | null
+          course_name?: string | null
+          instructor_name?: string | null
+          is_revoked?: never
+          issued_at?: string | null
+          recipient_name?: string | null
+        }
+        Relationships: []
+      }
+      quiz_options_safe: {
+        Row: {
+          id: string | null
+          option_text: string | null
+          order_index: number | null
+          question_id: string | null
+        }
+        Insert: {
+          id?: string | null
+          option_text?: string | null
+          order_index?: number | null
+          question_id?: string | null
+        }
+        Update: {
+          id?: string | null
+          option_text?: string | null
+          order_index?: number | null
+          question_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_options_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       check_and_award_badges: {
@@ -1004,6 +1066,17 @@ export type Database = {
       is_instructor: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       is_support: { Args: { _user_id: string }; Returns: boolean }
+      verify_certificate: {
+        Args: { p_certificate_number: string }
+        Returns: {
+          certificate_number: string
+          course_name: string
+          instructor_name: string
+          is_revoked: boolean
+          issued_at: string
+          recipient_name: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user" | "super_admin" | "instructor" | "support"

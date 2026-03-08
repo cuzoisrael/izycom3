@@ -16,19 +16,16 @@ const CertificateVerify = () => {
     queryKey: ["certificate-verify", certificateNumber],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("certificates")
-        .select("*")
-        .eq("certificate_number", certificateNumber)
-        .maybeSingle();
+        .rpc("verify_certificate", { p_certificate_number: certificateNumber });
 
       if (error) throw error;
-      return data;
+      return (data as any)?.[0] || null;
     },
     enabled: !!certificateNumber,
   });
 
-  const isValid = certificate && !certificate.revoked_at;
-  const isRevoked = certificate && certificate.revoked_at;
+  const isValid = certificate && !certificate.is_revoked;
+  const isRevoked = certificate && certificate.is_revoked;
 
   return (
     <div className="min-h-screen bg-background">
