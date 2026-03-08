@@ -27,6 +27,7 @@ import InstructorMessages from "./pages/instructor/Messages";
 import MyGrades from "./pages/MyGrades";
 import CertificateVerify from "./pages/CertificateVerify";
 import ResetPassword from "./pages/ResetPassword";
+import GRC from "./pages/GRC";
 
 const queryClient = new QueryClient();
 
