@@ -25,6 +25,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Plus, Edit, Users, Star, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import LessonManager from "@/components/instructor/LessonManager";
 
 const InstructorCourses = () => {
   const { user } = useAuth();
