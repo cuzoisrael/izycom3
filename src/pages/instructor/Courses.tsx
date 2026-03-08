@@ -248,15 +248,34 @@ const InstructorCourses = () => {
                       type="number"
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                      placeholder="0.00"
+                      placeholder="0.00 (0 = free)"
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label>Original Price ($)</Label>
+                    <Input
+                      type="number"
+                      value={formData.original_price}
+                      onChange={(e) => setFormData({ ...formData, original_price: e.target.value })}
+                      placeholder="Optional - shows discount"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Duration</Label>
                     <Input
                       value={formData.duration}
                       onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                       placeholder="e.g., 10 hours"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Preview Video URL</Label>
+                    <Input
+                      value={formData.preview_video_url}
+                      onChange={(e) => setFormData({ ...formData, preview_video_url: e.target.value })}
+                      placeholder="YouTube or Vimeo URL"
                     />
                   </div>
                 </div>
