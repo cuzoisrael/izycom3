@@ -11,6 +11,8 @@ import ReviewsSection from "@/components/course/ReviewsSection";
 import EnrollmentCard from "@/components/course/EnrollmentCard";
 import DiscussionForum from "@/components/course/DiscussionForum";
 import QuizSection from "@/components/course/QuizSection";
+import CourseDocuments from "@/components/course/CourseDocuments";
+import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -24,6 +26,7 @@ import {
 
 const CourseDetail = () => {
   const { id } = useParams();
+  const { user } = useAuth();
 
   const { data: course, isLoading: courseLoading } = useQuery({
     queryKey: ["course", id],
@@ -286,6 +289,12 @@ const CourseDetail = () => {
 
               {/* Quizzes */}
               <QuizSection courseId={course.id} />
+
+              {/* Course Documents */}
+              <CourseDocuments 
+                courseId={course.id} 
+                isInstructor={user?.id === course.instructor_id}
+              />
 
               {/* Instructor */}
               <InstructorBio {...instructor} />
