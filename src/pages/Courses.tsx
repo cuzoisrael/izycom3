@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -23,7 +24,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Search, Filter, X, Clock, Users, Star, BookOpen } from "lucide-react";
+import { Search, Filter, X, Clock, Star, BookOpen } from "lucide-react";
 
 const CATEGORIES = [
   "All Categories",
@@ -37,6 +38,7 @@ const CATEGORIES = [
   "Cybersecurity",
   "Psychology",
   "Personal Development",
+  "Mathematics",
 ];
 
 const LEVELS = ["All Levels", "Beginner", "Intermediate", "Advanced"];
@@ -55,7 +57,7 @@ const Courses = () => {
   const [selectedLevel, setSelectedLevel] = useState("All Levels");
   const [selectedDuration, setSelectedDuration] = useState("all");
   const [priceRange, setPriceRange] = useState([0, 1000]);
-  const [showFilters, setShowFilters] = useState(true);
+  const [priceTab, setPriceTab] = useState("all");
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["all-courses"],
@@ -65,13 +67,48 @@ const Courses = () => {
         .select("*")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
-
       if (error) throw error;
       return data;
     },
   });
 
-  // Parse duration string to hours for filtering
+  // Fetch average ratings for all courses
+  const { data: ratingsMap } = useQuery({
+    queryKey: ["course-ratings-all"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("course_reviews")
+        .select("course_id, rating");
+      if (error) throw error;
+      const map: Record<string, { avg: number; count: number }> = {};
+      data?.forEach((r) => {
+        if (!map[r.course_id]) map[r.course_id] = { avg: 0, count: 0 };
+        map[r.course_id].count++;
+        map[r.course_id].avg += r.rating;
+      });
+      Object.keys(map).forEach((k) => {
+        map[k].avg = map[k].avg / map[k].count;
+      });
+      return map;
+    },
+  });
+
+  // Fetch enrollment counts
+  const { data: enrollmentMap } = useQuery({
+    queryKey: ["enrollment-counts-all"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("course_id");
+      if (error) throw error;
+      const map: Record<string, number> = {};
+      data?.forEach((e) => {
+        map[e.course_id] = (map[e.course_id] || 0) + 1;
+      });
+      return map;
+    },
+  });
+
   const parseDuration = (duration: string | null): number => {
     if (!duration) return 0;
     const match = duration.match(/(\d+)/);
@@ -82,45 +119,37 @@ const Courses = () => {
     if (!courses) return [];
 
     return courses.filter((course) => {
-      // Search filter
       const matchesSearch =
         searchQuery === "" ||
         course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         course.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         course.instructor_name?.toLowerCase().includes(searchQuery.toLowerCase());
 
-      // Category filter
       const matchesCategory =
         selectedCategory === "All Categories" ||
         course.category === selectedCategory;
 
-      // Level filter
       const matchesLevel =
         selectedLevel === "All Levels" || course.level === selectedLevel;
 
-      // Price filter
       const price = Number(course.price) || 0;
       const matchesPrice = price >= priceRange[0] && price <= priceRange[1];
 
-      // Duration filter
+      const matchesPriceTab =
+        priceTab === "all" ||
+        (priceTab === "free" && price === 0) ||
+        (priceTab === "premium" && price > 0);
+
       const hours = parseDuration(course.duration);
       let matchesDuration = true;
       if (selectedDuration === "short") matchesDuration = hours < 2;
-      else if (selectedDuration === "medium")
-        matchesDuration = hours >= 2 && hours < 5;
-      else if (selectedDuration === "long")
-        matchesDuration = hours >= 5 && hours < 10;
+      else if (selectedDuration === "medium") matchesDuration = hours >= 2 && hours < 5;
+      else if (selectedDuration === "long") matchesDuration = hours >= 5 && hours < 10;
       else if (selectedDuration === "extended") matchesDuration = hours >= 10;
 
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesLevel &&
-        matchesPrice &&
-        matchesDuration
-      );
+      return matchesSearch && matchesCategory && matchesLevel && matchesPrice && matchesDuration && matchesPriceTab;
     });
-  }, [courses, searchQuery, selectedCategory, selectedLevel, priceRange, selectedDuration]);
+  }, [courses, searchQuery, selectedCategory, selectedLevel, priceRange, selectedDuration, priceTab]);
 
   const clearFilters = () => {
     setSearchQuery("");
@@ -128,6 +157,7 @@ const Courses = () => {
     setSelectedLevel("All Levels");
     setSelectedDuration("all");
     setPriceRange([0, 1000]);
+    setPriceTab("all");
   };
 
   const hasActiveFilters =
@@ -136,7 +166,11 @@ const Courses = () => {
     selectedLevel !== "All Levels" ||
     selectedDuration !== "all" ||
     priceRange[0] !== 0 ||
-    priceRange[1] !== 1000;
+    priceRange[1] !== 1000 ||
+    priceTab !== "all";
+
+  const freeCount = courses?.filter((c) => Number(c.price) === 0).length || 0;
+  const premiumCount = courses?.filter((c) => Number(c.price) > 0).length || 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -172,6 +206,17 @@ const Courses = () => {
       {/* Main Content */}
       <section className="py-12">
         <div className="container mx-auto px-4">
+          {/* Tabs */}
+          <div className="mb-8">
+            <Tabs value={priceTab} onValueChange={setPriceTab}>
+              <TabsList>
+                <TabsTrigger value="all">All Courses ({courses?.length || 0})</TabsTrigger>
+                <TabsTrigger value="free">Free ({freeCount})</TabsTrigger>
+                <TabsTrigger value="premium">Premium ({premiumCount})</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Filters Sidebar */}
             <div className="lg:w-72 shrink-0">
@@ -182,12 +227,7 @@ const Courses = () => {
                     Filters
                   </h2>
                   {hasActiveFilters && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearFilters}
-                      className="text-muted-foreground"
-                    >
+                    <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
                       <X className="w-4 h-4 mr-1" />
                       Clear
                     </Button>
@@ -196,15 +236,9 @@ const Courses = () => {
 
                 <Card>
                   <CardContent className="p-4 space-y-6">
-                    <Accordion
-                      type="multiple"
-                      defaultValue={["category", "level", "price", "duration"]}
-                    >
-                      {/* Category Filter */}
+                    <Accordion type="multiple" defaultValue={["category", "level", "price", "duration"]}>
                       <AccordionItem value="category">
-                        <AccordionTrigger className="text-sm font-medium">
-                          Category
-                        </AccordionTrigger>
+                        <AccordionTrigger className="text-sm font-medium">Category</AccordionTrigger>
                         <AccordionContent>
                           <div className="space-y-2 pt-2">
                             {CATEGORIES.map((category) => (
@@ -224,11 +258,8 @@ const Courses = () => {
                         </AccordionContent>
                       </AccordionItem>
 
-                      {/* Level Filter */}
                       <AccordionItem value="level">
-                        <AccordionTrigger className="text-sm font-medium">
-                          Level
-                        </AccordionTrigger>
+                        <AccordionTrigger className="text-sm font-medium">Level</AccordionTrigger>
                         <AccordionContent>
                           <div className="space-y-2 pt-2">
                             {LEVELS.map((level) => (
@@ -248,21 +279,11 @@ const Courses = () => {
                         </AccordionContent>
                       </AccordionItem>
 
-                      {/* Price Filter */}
                       <AccordionItem value="price">
-                        <AccordionTrigger className="text-sm font-medium">
-                          Price Range
-                        </AccordionTrigger>
+                        <AccordionTrigger className="text-sm font-medium">Price Range</AccordionTrigger>
                         <AccordionContent>
                           <div className="pt-4 px-2">
-                            <Slider
-                              value={priceRange}
-                              onValueChange={setPriceRange}
-                              max={1000}
-                              min={0}
-                              step={10}
-                              className="mb-4"
-                            />
+                            <Slider value={priceRange} onValueChange={setPriceRange} max={1000} min={0} step={10} className="mb-4" />
                             <div className="flex items-center justify-between text-sm text-muted-foreground">
                               <span>${priceRange[0]}</span>
                               <span>${priceRange[1]}</span>
@@ -271,11 +292,8 @@ const Courses = () => {
                         </AccordionContent>
                       </AccordionItem>
 
-                      {/* Duration Filter */}
                       <AccordionItem value="duration">
-                        <AccordionTrigger className="text-sm font-medium">
-                          Duration
-                        </AccordionTrigger>
+                        <AccordionTrigger className="text-sm font-medium">Duration</AccordionTrigger>
                         <AccordionContent>
                           <div className="space-y-2 pt-2">
                             {DURATIONS.map((duration) => (
@@ -302,14 +320,9 @@ const Courses = () => {
 
             {/* Course Grid */}
             <div className="flex-1">
-              {/* Results Header */}
               <div className="flex items-center justify-between mb-6">
                 <p className="text-muted-foreground">
-                  {isLoading ? (
-                    <Skeleton className="h-5 w-32" />
-                  ) : (
-                    `${filteredCourses.length} courses found`
-                  )}
+                  {isLoading ? <Skeleton className="h-5 w-32" /> : `${filteredCourses.length} courses found`}
                 </p>
                 <Select defaultValue="newest">
                   <SelectTrigger className="w-48">
@@ -324,7 +337,6 @@ const Courses = () => {
                 </Select>
               </div>
 
-              {/* Course Cards */}
               {isLoading ? (
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -344,88 +356,91 @@ const Courses = () => {
                     <BookOpen className="w-8 h-8 text-muted-foreground" />
                   </div>
                   <h3 className="text-xl font-semibold mb-2">No courses found</h3>
-                  <p className="text-muted-foreground mb-6">
-                    Try adjusting your filters or search query
-                  </p>
+                  <p className="text-muted-foreground mb-6">Try adjusting your filters or search query</p>
                   <Button onClick={clearFilters}>Clear Filters</Button>
                 </Card>
               ) : (
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {filteredCourses.map((course) => (
-                    <Card
-                      key={course.id}
-                      className="overflow-hidden group hover:shadow-card-hover transition-all duration-300"
-                    >
-                      <div className="aspect-video relative overflow-hidden bg-muted">
-                        {course.thumbnail_url ? (
-                          <img
-                            src={course.thumbnail_url}
-                            alt={`${course.title} - ${course.category || 'Professional'} course`}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <BookOpen className="w-12 h-12 text-muted-foreground" />
-                          </div>
-                        )}
-                        <div className="absolute top-3 left-3 flex gap-2">
-                          {course.category && (
-                            <Badge className="bg-primary/90 hover:bg-primary">
-                              {course.category}
-                            </Badge>
+                  {filteredCourses.map((course) => {
+                    const rating = ratingsMap?.[course.id];
+                    const enrollCount = enrollmentMap?.[course.id] || 0;
+                    const avgRating = rating ? rating.avg.toFixed(1) : null;
+
+                    return (
+                      <Card key={course.id} className="overflow-hidden group hover:shadow-card-hover transition-all duration-300">
+                        <div className="aspect-video relative overflow-hidden bg-muted">
+                          {course.thumbnail_url ? (
+                            <img
+                              src={course.thumbnail_url}
+                              alt={`${course.title} - ${course.category || "Professional"} course`}
+                              loading="lazy"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center">
+                              <BookOpen className="w-12 h-12 text-muted-foreground" />
+                            </div>
                           )}
-                        </div>
-                        {course.level && (
-                          <Badge
-                            variant="secondary"
-                            className="absolute top-3 right-3"
-                          >
-                            {course.level}
-                          </Badge>
-                        )}
-                      </div>
-                      <CardContent className="p-5">
-                        <h3 className="font-semibold text-foreground text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                          {course.title}
-                        </h3>
-                        <p className="text-sm text-muted-foreground mb-3">
-                          {course.instructor_name || "IZYCOM Instructor"}
-                        </p>
-
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                          <div className="flex items-center gap-1">
-                            <Clock className="w-4 h-4" />
-                            {course.duration || "Self-paced"}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Star className="w-4 h-4 text-accent fill-accent" />
-                            4.8
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between pt-4 border-t border-border">
-                          <div className="font-bold text-lg text-primary">
-                            {Number(course.price) === 0 ? (
-                              "Free"
-                            ) : (
-                              <>
-                                ${Number(course.price).toFixed(2)}
-                                {course.original_price && (
-                                  <span className="text-sm text-muted-foreground line-through ml-2">
-                                    ${Number(course.original_price).toFixed(2)}
-                                  </span>
-                                )}
-                              </>
+                          <div className="absolute top-3 left-3 flex gap-2">
+                            {course.category && (
+                              <Badge className="bg-primary/90 hover:bg-primary">{course.category}</Badge>
+                            )}
+                            {Number(course.price) === 0 && (
+                              <Badge className="bg-green-600 hover:bg-green-700 text-white">Free</Badge>
                             )}
                           </div>
-                          <Button variant="hero" size="sm" asChild>
-                            <Link to={`/course/${course.id}`}>View Course</Link>
-                          </Button>
+                          {course.level && (
+                            <Badge variant="secondary" className="absolute top-3 right-3">{course.level}</Badge>
+                          )}
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                        <CardContent className="p-5">
+                          <h3 className="font-semibold text-foreground text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                            {course.title}
+                          </h3>
+                          <p className="text-sm text-muted-foreground mb-3">
+                            {course.instructor_name || "IZYCOM Instructor"}
+                          </p>
+
+                          <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                            <div className="flex items-center gap-1">
+                              <Clock className="w-4 h-4" />
+                              {course.duration || "Self-paced"}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Star className="w-4 h-4 text-accent fill-accent" />
+                              {avgRating || "New"}
+                              {rating && (
+                                <span className="text-xs">({rating.count})</span>
+                              )}
+                            </div>
+                            {enrollCount > 0 && (
+                              <span className="text-xs">{enrollCount} enrolled</span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between pt-4 border-t border-border">
+                            <div className="font-bold text-lg text-primary">
+                              {Number(course.price) === 0 ? (
+                                "Free"
+                              ) : (
+                                <>
+                                  ${Number(course.price).toFixed(2)}
+                                  {course.original_price && (
+                                    <span className="text-sm text-muted-foreground line-through ml-2">
+                                      ${Number(course.original_price).toFixed(2)}
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                            <Button variant="hero" size="sm" asChild>
+                              <Link to={`/course/${course.id}`}>View Course</Link>
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
             </div>
