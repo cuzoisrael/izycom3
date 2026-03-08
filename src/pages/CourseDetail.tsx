@@ -90,6 +90,11 @@ const CourseDetail = () => {
     enabled: !!id && !!user,
   });
 
+  // Track recently viewed
+  useEffect(() => {
+    if (id) addRecentlyViewed(id);
+  }, [id]);
+
   if (courseLoading || contentLoading) {
     return (
       <div className="min-h-screen bg-background">
