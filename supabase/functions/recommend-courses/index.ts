@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,14 +10,50 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Auth validation
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
     const { enrolledCourses, recentlyViewed, allCourses } = await req.json();
 
-    const enrolledTitles = enrolledCourses?.map((c: any) => `${c.title} (${c.category}, ${c.level})`).join(", ") || "none";
-    const viewedTitles = recentlyViewed?.map((c: any) => `${c.title} (${c.category})`).join(", ") || "none";
-    const availableCourses = allCourses?.map((c: any) => ({ id: c.id, title: c.title, category: c.category, level: c.level })) || [];
+    // Input validation
+    if (!Array.isArray(allCourses) || allCourses.length === 0) {
+      return new Response(JSON.stringify({ recommendations: [] }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const enrolledTitles = enrolledCourses?.map((c: any) => `${String(c.title || "").slice(0, 100)} (${String(c.category || "")}, ${String(c.level || "")})`).join(", ") || "none";
+    const viewedTitles = recentlyViewed?.map((c: any) => `${String(c.title || "").slice(0, 100)} (${String(c.category || "")})`).join(", ") || "none";
+    const availableCourses = allCourses.slice(0, 50).map((c: any) => ({
+      id: String(c.id || ""),
+      title: String(c.title || "").slice(0, 100),
+      category: String(c.category || ""),
+      level: String(c.level || ""),
+    }));
 
     const prompt = `You are a course recommendation engine. Based on the student's profile, recommend the best courses from the available list.
 
@@ -92,7 +129,7 @@ Recommend 3-6 courses the student would benefit from. Prioritize courses in rela
 
     const data = await response.json();
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    
+
     if (toolCall?.function?.arguments) {
       const parsed = JSON.parse(toolCall.function.arguments);
       return new Response(JSON.stringify(parsed), {
