@@ -136,6 +136,15 @@ const Courses = () => {
     enabled: !!user,
   });
 
+  // Recently viewed courses
+  const recentlyViewedIds = useMemo(() => getRecentlyViewed().map((r) => r.id), []);
+  const recentlyViewedCourses = useMemo(() => {
+    if (!courses || recentlyViewedIds.length === 0) return [];
+    return recentlyViewedIds
+      .map((id) => courses.find((c) => c.id === id))
+      .filter(Boolean);
+  }, [courses, recentlyViewedIds]);
+
   // Search suggestions
   const searchSuggestions = useMemo(() => {
     if (!courses || searchQuery.length < 2) return [];
