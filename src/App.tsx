@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminCourses from "./pages/admin/Courses";
 import Users from "./pages/admin/Users";
+import AuditLogs from "./pages/admin/AuditLogs";
 import Content from "./pages/admin/Content";
 import Analytics from "./pages/admin/Analytics";
 import Courses from "./pages/Courses";
