@@ -23,6 +23,7 @@ const menuItems = [
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Content", url: "/admin/content", icon: FileText },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
+  { title: "Audit Logs", url: "/admin/audit-logs", icon: ScrollText },
 ];
 
 const AdminSidebar = () => {
