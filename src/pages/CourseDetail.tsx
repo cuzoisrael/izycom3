@@ -290,6 +290,12 @@ const CourseDetail = () => {
               {/* Quizzes */}
               <QuizSection courseId={course.id} />
 
+              {/* Course Documents */}
+              <CourseDocuments 
+                courseId={course.id} 
+                isInstructor={user?.id === course.instructor_id}
+              />
+
               {/* Instructor */}
               <InstructorBio {...instructor} />
 
