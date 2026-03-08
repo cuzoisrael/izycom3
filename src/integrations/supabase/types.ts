@@ -754,6 +754,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_and_award_badges: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
       get_leaderboard: {
         Args: { limit_count?: number }
         Returns: {
