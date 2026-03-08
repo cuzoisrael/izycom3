@@ -16,13 +16,10 @@ const CertificateVerify = () => {
     queryKey: ["certificate-verify", certificateNumber],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("certificate_verification" as any)
-        .select("*")
-        .eq("certificate_number", certificateNumber)
-        .maybeSingle();
+        .rpc("verify_certificate", { p_certificate_number: certificateNumber });
 
       if (error) throw error;
-      return data as any;
+      return (data as any)?.[0] || null;
     },
     enabled: !!certificateNumber,
   });
