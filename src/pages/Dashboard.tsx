@@ -10,6 +10,7 @@ import ProfileEditor from "@/components/profile/ProfileEditor";
 import BadgesDisplay from "@/components/gamification/BadgesDisplay";
 import Leaderboard from "@/components/gamification/Leaderboard";
 import CertificateCard from "@/components/dashboard/CertificateCard";
+import CourseRecommendations from "@/components/course/CourseRecommendations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
