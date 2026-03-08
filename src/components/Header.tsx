@@ -133,6 +133,13 @@ const Header = () => {
                       </Link>
                     </Button>
                   )}
+                  {isInstructor && (
+                    <Button variant="outline" className="w-full justify-start" asChild>
+                      <Link to="/instructor">
+                        <GraduationCap className="w-4 h-4 mr-2" /> Instructor Portal
+                      </Link>
+                    </Button>
+                  )}
                   <Button variant="ghost" className="w-full justify-start" onClick={handleSignOut}>
                     <LogOut className="w-4 h-4 mr-2" /> Sign Out
                   </Button>
