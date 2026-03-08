@@ -26,6 +26,7 @@ import {
 
 const CourseDetail = () => {
   const { id } = useParams();
+  const { user } = useAuth();
 
   const { data: course, isLoading: courseLoading } = useQuery({
     queryKey: ["course", id],
