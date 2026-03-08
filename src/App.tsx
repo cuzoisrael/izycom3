@@ -23,7 +23,9 @@ import InstructorCourses from "./pages/instructor/Courses";
 import InstructorStudents from "./pages/instructor/Students";
 import InstructorQuizzes from "./pages/instructor/Quizzes";
 import InstructorAnalytics from "./pages/instructor/Analytics";
+import InstructorMessages from "./pages/instructor/Messages";
 import MyGrades from "./pages/MyGrades";
+import CertificateVerify from "./pages/CertificateVerify";
 
 const queryClient = new QueryClient();
 
@@ -54,6 +56,8 @@ const App = () => (
             <Route path="/instructor/students" element={<InstructorStudents />} />
             <Route path="/instructor/quizzes" element={<InstructorQuizzes />} />
             <Route path="/instructor/analytics" element={<InstructorAnalytics />} />
+            <Route path="/instructor/messages" element={<InstructorMessages />} />
+            <Route path="/verify/:certificateNumber" element={<CertificateVerify />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

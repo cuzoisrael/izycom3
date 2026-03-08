@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { generateCertificatePDF } from "@/lib/generateCertificate";
@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import ProfileEditor from "@/components/profile/ProfileEditor";
 import BadgesDisplay from "@/components/gamification/BadgesDisplay";
 import Leaderboard from "@/components/gamification/Leaderboard";
+import CertificateCard from "@/components/dashboard/CertificateCard";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,7 @@ interface EnrolledCourse {
 const Dashboard = () => {
   const { user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -413,71 +415,12 @@ const Dashboard = () => {
               ) : (
                 <div className="grid md:grid-cols-2 gap-6">
                   {completedCourses.map((enrollment) => (
-                    <Card key={enrollment.id} className="overflow-hidden hover:shadow-card-hover transition-all duration-300">
-                      <CardHeader className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <CardTitle className="text-lg">Certificate of Completion</CardTitle>
-                            <CardDescription className="text-primary-foreground/70">
-                              IZYCOM Consults Ltd
-                            </CardDescription>
-                          </div>
-                          <Award className="w-10 h-10 text-accent" />
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-6">
-                        <h3 className="font-semibold text-foreground text-xl mb-4">
-                          {enrollment.courses.title}
-                        </h3>
-                        
-                        <div className="space-y-2 text-sm text-muted-foreground mb-6">
-                          <p>Awarded to: <span className="text-foreground font-medium">{profile?.full_name || user.email}</span></p>
-                          <p>Date: <span className="text-foreground font-medium">
-                            {enrollment.completed_at 
-                              ? new Date(enrollment.completed_at).toLocaleDateString('en-US', { 
-                                  year: 'numeric', 
-                                  month: 'long', 
-                                  day: 'numeric' 
-                                })
-                              : "Recently"
-                            }
-                          </span></p>
-                          <p>Certificate ID: <span className="text-foreground font-mono text-xs">{enrollment.id.slice(0, 8).toUpperCase()}</span></p>
-                        </div>
-                        
-                        <Button 
-                          variant="accent" 
-                          className="w-full gap-2"
-                          onClick={() => {
-                            try {
-                              generateCertificatePDF({
-                                recipientName: profile?.full_name || user?.email || "Learner",
-                                courseName: enrollment.courses.title,
-                                completionDate: enrollment.completed_at 
-                                  ? new Date(enrollment.completed_at).toLocaleDateString('en-US', { 
-                                      year: 'numeric', 
-                                      month: 'long', 
-                                      day: 'numeric' 
-                                    })
-                                  : new Date().toLocaleDateString('en-US', { 
-                                      year: 'numeric', 
-                                      month: 'long', 
-                                      day: 'numeric' 
-                                    }),
-                                certificateId: enrollment.id.slice(0, 8),
-                                instructorName: enrollment.courses.instructor_name || undefined
-                              });
-                              toast.success("Certificate downloaded successfully!");
-                            } catch (error) {
-                              toast.error("Failed to generate certificate");
-                            }
-                          }}
-                        >
-                          <Download className="w-4 h-4" />
-                          Download Certificate
-                        </Button>
-                      </CardContent>
-                    </Card>
+                    <CertificateCard
+                      key={enrollment.id}
+                      enrollment={enrollment}
+                      user={user}
+                      profileName={profile?.full_name}
+                    />
                   ))}
                 </div>
               )}

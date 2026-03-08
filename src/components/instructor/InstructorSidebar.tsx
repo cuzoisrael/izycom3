@@ -1,4 +1,4 @@
-import { LayoutDashboard, BookOpen, Users, FileQuestion, BarChart3, ChevronLeft, LogOut } from "lucide-react";
+import { LayoutDashboard, BookOpen, Users, FileQuestion, BarChart3, Megaphone, ChevronLeft, LogOut } from "lucide-react";
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -21,6 +21,7 @@ const menuItems = [
   { title: "Students", url: "/instructor/students", icon: Users },
   { title: "Quizzes", url: "/instructor/quizzes", icon: FileQuestion },
   { title: "Analytics", url: "/instructor/analytics", icon: BarChart3 },
+  { title: "Messages", url: "/instructor/messages", icon: Megaphone },
 ];
 
 const InstructorSidebar = () => {
