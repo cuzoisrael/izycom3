@@ -9,8 +9,10 @@ const HeroSection = () => {
       <div className="absolute inset-0">
         <img 
           src={heroBg} 
-          alt="Professional training" 
+          alt="Professional training environment" 
           className="w-full h-full object-cover opacity-15"
+          loading="eager"
+          fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
       </div>

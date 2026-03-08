@@ -357,7 +357,8 @@ const Courses = () => {
                         {course.thumbnail_url ? (
                           <img
                             src={course.thumbnail_url}
-                            alt={course.title}
+                            alt={`${course.title} - ${course.category || 'Professional'} course`}
+                            loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
