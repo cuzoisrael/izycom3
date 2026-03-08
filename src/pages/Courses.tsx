@@ -212,6 +212,12 @@ const Courses = () => {
 
   const freeCount = courses?.filter((c) => Number(c.price) === 0).length || 0;
   const premiumCount = courses?.filter((c) => Number(c.price) > 0).length || 0;
+  const wishlistCount = courses?.filter((c) => bookmarkedIds.has(c.id)).length || 0;
+
+  // Apply wishlist filter on top of other filters
+  const displayedCourses = priceTab === "wishlist" 
+    ? filteredCourses.filter((c) => bookmarkedIds.has(c.id))
+    : filteredCourses;
 
   return (
     <div className="min-h-screen bg-background">
