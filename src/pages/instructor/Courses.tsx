@@ -119,8 +119,10 @@ const InstructorCourses = () => {
         category: "",
         level: "Beginner",
         price: "",
+        original_price: "",
         duration: "",
         thumbnail_url: "",
+        preview_video_url: "",
       });
       toast({ title: editingCourse ? "Course updated!" : "Course created!" });
     },
