@@ -163,6 +163,13 @@ const Auth = () => {
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Signing in..." : "Sign In"}
                   </Button>
+                  <button
+                    type="button"
+                    onClick={() => { setShowForgotPassword(true); setResetEmail(email); }}
+                    className="w-full text-sm text-muted-foreground hover:text-primary transition-colors mt-2"
+                  >
+                    Forgot your password?
+                  </button>
                 </form>
               </TabsContent>
               
