@@ -54,12 +54,15 @@ const DURATIONS = [
 ];
 
 const Courses = () => {
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedLevel, setSelectedLevel] = useState("All Levels");
   const [selectedDuration, setSelectedDuration] = useState("all");
   const [priceRange, setPriceRange] = useState([0, 1000]);
   const [priceTab, setPriceTab] = useState("all");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["all-courses"],
