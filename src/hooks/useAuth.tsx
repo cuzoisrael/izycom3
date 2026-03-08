@@ -2,14 +2,21 @@ import { useState, useEffect, createContext, useContext, ReactNode } from "react
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+export type AppRole = "super_admin" | "admin" | "instructor" | "support" | "user";
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  isInstructor: boolean;
+  isSupport: boolean;
+  userRole: AppRole;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName?: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  logAudit: (action: string, targetType: string, targetId?: string, metadata?: Record<string, unknown>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -17,19 +24,28 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userRole, setUserRole] = useState<AppRole>("user");
   const [isLoading, setIsLoading] = useState(true);
 
-  const checkAdminStatus = async (userId: string) => {
+  const isAdmin = userRole === "admin" || userRole === "super_admin";
+  const isSuperAdmin = userRole === "super_admin";
+  const isInstructor = userRole === "instructor" || isAdmin;
+  const isSupport = userRole === "support" || isAdmin;
+
+  const checkUserRole = async (userId: string) => {
     try {
-      const { data, error } = await supabase.rpc("is_admin");
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .maybeSingle();
       if (!error && data) {
-        setIsAdmin(true);
+        setUserRole(data.role as AppRole);
       } else {
-        setIsAdmin(false);
+        setUserRole("user");
       }
     } catch {
-      setIsAdmin(false);
+      setUserRole("user");
     }
   };
 
