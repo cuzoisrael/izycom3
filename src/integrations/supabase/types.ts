@@ -41,6 +41,44 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          content: string
+          course_id: string
+          created_at: string | null
+          id: string
+          instructor_id: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          content: string
+          course_id: string
+          created_at?: string | null
+          id?: string
+          instructor_id: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          content?: string
+          course_id?: string
+          created_at?: string | null
+          id?: string
+          instructor_id?: string
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -109,6 +147,66 @@ export type Database = {
           points_reward?: number
         }
         Relationships: []
+      }
+      certificates: {
+        Row: {
+          certificate_number: string
+          course_id: string
+          course_name: string
+          enrollment_id: string | null
+          id: string
+          instructor_name: string | null
+          issued_at: string | null
+          metadata: Json | null
+          recipient_name: string
+          revoked_at: string | null
+          revoked_reason: string | null
+          user_id: string
+        }
+        Insert: {
+          certificate_number: string
+          course_id: string
+          course_name: string
+          enrollment_id?: string | null
+          id?: string
+          instructor_name?: string | null
+          issued_at?: string | null
+          metadata?: Json | null
+          recipient_name: string
+          revoked_at?: string | null
+          revoked_reason?: string | null
+          user_id: string
+        }
+        Update: {
+          certificate_number?: string
+          course_id?: string
+          course_name?: string
+          enrollment_id?: string | null
+          id?: string
+          instructor_name?: string | null
+          issued_at?: string | null
+          metadata?: Json | null
+          recipient_name?: string
+          revoked_at?: string | null
+          revoked_reason?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "certificates_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       content_views: {
         Row: {
@@ -468,6 +566,59 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount: number
+          completed_at: string | null
+          course_id: string
+          created_at: string | null
+          currency: string | null
+          id: string
+          metadata: Json | null
+          provider: string
+          provider_order_id: string | null
+          provider_payment_id: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          completed_at?: string | null
+          course_id: string
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          metadata?: Json | null
+          provider: string
+          provider_order_id?: string | null
+          provider_payment_id?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          completed_at?: string | null
+          course_id?: string
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          metadata?: Json | null
+          provider?: string
+          provider_order_id?: string | null
+          provider_payment_id?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -791,6 +942,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      generate_certificate_number: { Args: never; Returns: string }
       get_leaderboard: {
         Args: { limit_count?: number }
         Returns: {
