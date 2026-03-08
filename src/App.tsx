@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminCourses from "./pages/admin/Courses";
 import Users from "./pages/admin/Users";
+import AuditLogs from "./pages/admin/AuditLogs";
 import Content from "./pages/admin/Content";
 import Analytics from "./pages/admin/Analytics";
 import Courses from "./pages/Courses";
@@ -47,6 +48,7 @@ const App = () => (
             <Route path="/admin/users" element={<Users />} />
             <Route path="/admin/content" element={<Content />} />
             <Route path="/admin/analytics" element={<Analytics />} />
+            <Route path="/admin/audit-logs" element={<AuditLogs />} />
             <Route path="/instructor" element={<InstructorDashboard />} />
             <Route path="/instructor/courses" element={<InstructorCourses />} />
             <Route path="/instructor/students" element={<InstructorStudents />} />

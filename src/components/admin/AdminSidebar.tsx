@@ -1,4 +1,4 @@
-import { LayoutDashboard, BookOpen, Users, FileText, BarChart3, Settings, LogOut, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, BookOpen, Users, FileText, BarChart3, Settings, LogOut, ChevronLeft, ScrollText } from "lucide-react";
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -23,6 +23,7 @@ const menuItems = [
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Content", url: "/admin/content", icon: FileText },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
+  { title: "Audit Logs", url: "/admin/audit-logs", icon: ScrollText },
 ];
 
 const AdminSidebar = () => {

@@ -2,14 +2,21 @@ import { useState, useEffect, createContext, useContext, ReactNode } from "react
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+export type AppRole = "super_admin" | "admin" | "instructor" | "support" | "user";
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  isInstructor: boolean;
+  isSupport: boolean;
+  userRole: AppRole;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName?: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  logAudit: (action: string, targetType: string, targetId?: string, metadata?: Record<string, unknown>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -17,19 +24,28 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userRole, setUserRole] = useState<AppRole>("user");
   const [isLoading, setIsLoading] = useState(true);
 
-  const checkAdminStatus = async (userId: string) => {
+  const isAdmin = userRole === "admin" || userRole === "super_admin";
+  const isSuperAdmin = userRole === "super_admin";
+  const isInstructor = userRole === "instructor" || isAdmin;
+  const isSupport = userRole === "support" || isAdmin;
+
+  const checkUserRole = async (userId: string) => {
     try {
-      const { data, error } = await supabase.rpc("is_admin");
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .maybeSingle();
       if (!error && data) {
-        setIsAdmin(true);
+        setUserRole(data.role as AppRole);
       } else {
-        setIsAdmin(false);
+        setUserRole("user");
       }
     } catch {
-      setIsAdmin(false);
+      setUserRole("user");
     }
   };
 
@@ -41,13 +57,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(session?.user ?? null);
         setIsLoading(false);
         
-        // Defer admin check with setTimeout to avoid deadlock
         if (session?.user) {
           setTimeout(() => {
-            checkAdminStatus(session.user.id);
+            checkUserRole(session.user.id);
           }, 0);
         } else {
-          setIsAdmin(false);
+          setUserRole("user");
         }
       }
     );
@@ -59,7 +74,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setIsLoading(false);
       
       if (session?.user) {
-        checkAdminStatus(session.user.id);
+        checkUserRole(session.user.id);
       }
     });
 
@@ -89,11 +104,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
-    setIsAdmin(false);
+    setUserRole("user");
+  };
+
+  const logAudit = async (action: string, targetType: string, targetId?: string, metadata?: Record<string, unknown>) => {
+    if (!user) return;
+    await (supabase as any).from("audit_logs").insert({
+      user_id: user.id,
+      action,
+      target_type: targetType,
+      target_id: targetId || null,
+      metadata: metadata || {},
+    });
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isAdmin, isLoading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, isAdmin, isSuperAdmin, isInstructor, isSupport, userRole, isLoading, signIn, signUp, signOut, logAudit }}>
       {children}
     </AuthContext.Provider>
   );
