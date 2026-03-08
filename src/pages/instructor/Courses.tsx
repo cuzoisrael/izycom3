@@ -89,8 +89,10 @@ const InstructorCourses = () => {
         category: formData.category,
         level: formData.level,
         price: parseFloat(formData.price) || 0,
+        original_price: formData.original_price ? parseFloat(formData.original_price) : null,
         duration: formData.duration,
         thumbnail_url: formData.thumbnail_url,
+        preview_video_url: formData.preview_video_url || null,
         instructor_id: user.id,
       };
 
