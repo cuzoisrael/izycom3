@@ -439,7 +439,7 @@ const Courses = () => {
                 </Card>
               ) : (
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {filteredCourses.map((course) => {
+                  {displayedCourses.map((course) => {
                     const rating = ratingsMap?.[course.id];
                     const enrollCount = enrollmentMap?.[course.id] || 0;
                     const avgRating = rating ? rating.avg.toFixed(1) : null;
