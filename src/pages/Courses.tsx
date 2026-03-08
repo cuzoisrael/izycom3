@@ -428,7 +428,7 @@ const Courses = () => {
                     </Card>
                   ))}
                 </div>
-              ) : filteredCourses.length === 0 ? (
+              ) : displayedCourses.length === 0 ? (
                 <Card className="p-12 text-center">
                   <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
                     <BookOpen className="w-8 h-8 text-muted-foreground" />
