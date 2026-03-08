@@ -39,8 +39,10 @@ const InstructorCourses = () => {
     category: "",
     level: "Beginner",
     price: "",
+    original_price: "",
     duration: "",
     thumbnail_url: "",
+    preview_video_url: "",
   });
 
   const { data: courses, isLoading } = useQuery({
