@@ -114,6 +114,40 @@ const Courses = () => {
     },
   });
 
+  // Fetch user's enrollments with progress
+  const { data: userEnrollments } = useQuery({
+    queryKey: ["user-enrollments-progress", user?.id],
+    queryFn: async () => {
+      if (!user) return {};
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("course_id, progress, completed_at")
+        .eq("user_id", user.id);
+      if (error) throw error;
+      const map: Record<string, { progress: number; completed: boolean }> = {};
+      data?.forEach((e) => {
+        map[e.course_id] = { progress: e.progress || 0, completed: !!e.completed_at };
+      });
+      return map;
+    },
+    enabled: !!user,
+  });
+
+  // Search suggestions
+  const searchSuggestions = useMemo(() => {
+    if (!courses || searchQuery.length < 2) return [];
+    const q = searchQuery.toLowerCase();
+    return courses
+      .filter(
+        (c) =>
+          c.title.toLowerCase().includes(q) ||
+          c.instructor_name?.toLowerCase().includes(q) ||
+          c.category?.toLowerCase().includes(q)
+      )
+      .slice(0, 5)
+      .map((c) => ({ id: c.id, title: c.title, category: c.category, instructor: c.instructor_name }));
+  }, [courses, searchQuery]);
+
   const parseDuration = (duration: string | null): number => {
     if (!duration) return 0;
     const match = duration.match(/(\d+)/);
