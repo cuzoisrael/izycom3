@@ -90,8 +90,8 @@ const QuizSection = ({ courseId }: QuizSectionProps) => {
       // Fetch options for each question
       const questionIds = questionsData.map(q => q.id);
       const { data: optionsData, error: optionsError } = await supabase
-        .from("quiz_options")
-        .select("id, question_id, option_text, is_correct")
+        .from("quiz_options_safe")
+        .select("id, question_id, option_text")
         .in("question_id", questionIds)
         .order("order_index");
 
