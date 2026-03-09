@@ -35,7 +35,6 @@ interface Question {
 interface Option {
   id: string;
   option_text: string;
-  is_correct: boolean;
 }
 
 interface QuizAttempt {
