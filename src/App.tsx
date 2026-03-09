@@ -28,6 +28,9 @@ import MyGrades from "./pages/MyGrades";
 import CertificateVerify from "./pages/CertificateVerify";
 import ResetPassword from "./pages/ResetPassword";
 import GRC from "./pages/GRC";
+import GRCDashboard from "./pages/GRCDashboard";
+import GRCShared from "./pages/GRCShared";
+import VAPT from "./pages/VAPT";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +65,9 @@ const App = () => (
             <Route path="/instructor/messages" element={<InstructorMessages />} />
             <Route path="/verify/:certificateNumber" element={<CertificateVerify />} />
             <Route path="/grc" element={<GRC />} />
+            <Route path="/grc-dashboard" element={<GRCDashboard />} />
+            <Route path="/grc/shared/:token" element={<GRCShared />} />
+            <Route path="/vapt" element={<VAPT />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

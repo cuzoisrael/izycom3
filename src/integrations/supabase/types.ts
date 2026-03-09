@@ -570,6 +570,8 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_public: boolean
+          share_token: string | null
           title: string
           updated_at: string
           user_id: string
@@ -577,6 +579,8 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_public?: boolean
+          share_token?: string | null
           title?: string
           updated_at?: string
           user_id: string
@@ -584,6 +588,8 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_public?: boolean
+          share_token?: string | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -1024,6 +1030,62 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vapt_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vapt_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vapt_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "vapt_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Shield, LogOut, User, GraduationCap, ShieldCheck } from "lucide-react";
+import { Menu, X, Shield, LogOut, User, GraduationCap, ShieldCheck, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -41,6 +41,9 @@ const Header = () => {
           <Link to="/contact" className="text-muted-foreground hover:text-primary font-medium transition-colors">Contact</Link>
           <Link to="/grc" className="text-muted-foreground hover:text-primary font-medium transition-colors flex items-center gap-1">
             <ShieldCheck className="w-4 h-4" /> GRC
+          </Link>
+          <Link to="/vapt" className="text-muted-foreground hover:text-destructive font-medium transition-colors flex items-center gap-1">
+            <Shield className="w-4 h-4" /> VAPT
           </Link>
         </nav>
 
@@ -128,6 +131,9 @@ const Header = () => {
             <Link to="/contact" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors">Contact</Link>
             <Link to="/grc" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" /> GRC AI
+            </Link>
+            <Link to="/vapt" className="text-muted-foreground hover:text-destructive hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
+              <Shield className="w-4 h-4" /> VAPT
             </Link>
             <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
               {user ? (
