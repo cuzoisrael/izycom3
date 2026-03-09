@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import Header from "@/components/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -309,6 +309,11 @@ const GRC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
+                  <Link to="/grc-dashboard">
+                    <BarChart3 className="w-4 h-4 mr-1" /> Analytics
+                  </Link>
+                </Button>
                 <Badge variant="outline" className="text-xs border-accent text-accent">AI-Powered</Badge>
                 {activeConvo && (
                   <Dialog>
