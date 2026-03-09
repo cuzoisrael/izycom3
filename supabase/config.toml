@@ -1,1 +1,7 @@
 project_id = "xrmvehyeomltcengqdkf"
+
+[functions.vapt-chat]
+verify_jwt = false
+
+[functions.grc-chat]
+verify_jwt = false
