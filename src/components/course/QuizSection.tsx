@@ -35,7 +35,6 @@ interface Question {
 interface Option {
   id: string;
   option_text: string;
-  is_correct: boolean;
 }
 
 interface QuizAttempt {
@@ -91,8 +90,8 @@ const QuizSection = ({ courseId }: QuizSectionProps) => {
       // Fetch options for each question
       const questionIds = questionsData.map(q => q.id);
       const { data: optionsData, error: optionsError } = await supabase
-        .from("quiz_options")
-        .select("id, question_id, option_text, is_correct")
+        .from("quiz_options_safe")
+        .select("id, question_id, option_text")
         .in("question_id", questionIds)
         .order("order_index");
 
@@ -151,6 +150,21 @@ const QuizSection = ({ courseId }: QuizSectionProps) => {
     mutationFn: async () => {
       if (!currentAttemptId || !questions || !activeQuiz) throw new Error("No active attempt");
 
+      // Fetch correct answers server-side at submission time
+      const questionIds = questions.map(q => q.id);
+      const { data: correctOptions, error: correctError } = await supabase
+        .from("quiz_options")
+        .select("id, question_id, is_correct")
+        .in("question_id", questionIds)
+        .eq("is_correct", true);
+
+      if (correctError) throw correctError;
+
+      const correctMap: Record<string, string> = {};
+      for (const opt of correctOptions || []) {
+        if (opt.question_id) correctMap[opt.question_id] = opt.id;
+      }
+
       // Calculate score
       let score = 0;
       let totalPoints = 0;
@@ -159,11 +173,11 @@ const QuizSection = ({ courseId }: QuizSectionProps) => {
       for (const question of questions) {
         totalPoints += question.points;
         const selectedOptionId = answers[question.id];
-        const correctOption = question.options.find(o => o.is_correct);
+        const correctOptionId = correctMap[question.id];
         
-        if (correctOption) {
-          correctAnswers[question.id] = correctOption.id;
-          if (selectedOptionId === correctOption.id) {
+        if (correctOptionId) {
+          correctAnswers[question.id] = correctOptionId;
+          if (selectedOptionId === correctOptionId) {
             score += question.points;
           }
         }
@@ -174,7 +188,7 @@ const QuizSection = ({ courseId }: QuizSectionProps) => {
             attempt_id: currentAttemptId,
             question_id: question.id,
             selected_option_id: selectedOptionId,
-            is_correct: selectedOptionId === correctOption?.id,
+            is_correct: selectedOptionId === correctOptionId,
           });
         }
       }
