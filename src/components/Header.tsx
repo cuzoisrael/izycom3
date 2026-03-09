@@ -132,7 +132,9 @@ const Header = () => {
             <Link to="/grc" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" /> GRC AI
             </Link>
-            <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
+            <Link to="/vapt" className="text-muted-foreground hover:text-destructive hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
+              <Shield className="w-4 h-4" /> VAPT
+            </Link>
               {user ? (
                 <>
                   {isAdmin && (
