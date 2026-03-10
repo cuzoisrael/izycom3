@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Bot, User, Shield, Bug, Globe, Lock, Loader2, Trash2, Plus, MessageSquare, Clock, Search } from "lucide-react";
+import LoginBanner from "@/components/LoginBanner";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { formatDistanceToNow } from "date-fns";

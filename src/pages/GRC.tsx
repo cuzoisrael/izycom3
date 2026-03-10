@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Send, Bot, User, ShieldCheck, AlertTriangle, FileText, BarChart3, Loader2, Trash2, Plus, MessageSquare, Clock, Search, Share2, Copy, Check } from "lucide-react";
+import LoginBanner from "@/components/LoginBanner";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { formatDistanceToNow } from "date-fns";
