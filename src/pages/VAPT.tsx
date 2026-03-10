@@ -152,6 +152,10 @@ const VAPT = () => {
 
   const send = async (text: string) => {
     if (!text.trim() || isLoading) return;
+    if (!user) {
+      toast.error("Please log in to use VAPT-Expert", { description: "Sign in to start a security assessment session.", action: { label: "Log In", onClick: () => navigate("/auth") } });
+      return;
+    }
     const userMsg: Msg = { role: "user", content: text.trim() };
     const updated = [...messages, userMsg];
     setMessages(updated);
