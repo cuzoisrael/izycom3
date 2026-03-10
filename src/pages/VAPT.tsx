@@ -261,6 +261,7 @@ const VAPT = () => {
                         <h2 className="text-xl font-bold text-foreground mb-2">VAPT-Expert-2026</h2>
                         <p className="text-muted-foreground text-sm">Elite ethical hacking co-pilot for vulnerability assessment and penetration testing simulations.</p>
                       </div>
+                      {!user && <LoginBanner variant="vapt" />}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
                         {QUICK_PROMPTS.map((qp) => (
                           <button key={qp.label} onClick={() => send(qp.prompt)} className="flex items-start gap-3 p-4 rounded-xl border border-border bg-card hover:border-destructive/40 hover:shadow-sm transition-all text-left group">
