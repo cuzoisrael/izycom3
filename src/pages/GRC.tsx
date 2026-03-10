@@ -219,7 +219,6 @@ const GRC = () => {
     );
   }
 
-  if (!user) return null;
 
   const filteredConversations = conversations.filter(c =>
     c.title.toLowerCase().includes(searchQuery.toLowerCase())
