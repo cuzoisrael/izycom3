@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Send, Bot, User, ShieldCheck, AlertTriangle, FileText, BarChart3, Loader2, Trash2, Plus, MessageSquare, Clock, Search, Share2, Copy, Check } from "lucide-react";
+import LoginBanner from "@/components/LoginBanner";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { formatDistanceToNow } from "date-fns";
@@ -363,12 +364,13 @@ const GRC = () => {
                       <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center">
                         <ShieldCheck className="w-10 h-10 text-primary" />
                       </div>
-                      <div className="text-center max-w-lg">
+                     <div className="text-center max-w-lg">
                         <h2 className="text-xl font-bold text-foreground mb-2">Welcome to IZY-GRC-AI</h2>
                         <p className="text-muted-foreground text-sm">
                           Your intelligent GRC co-pilot for Oil & Gas, Real Estate, ICT, and Agriculture sectors.
                         </p>
                       </div>
+                      {!user && <LoginBanner variant="grc" />}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">
                         {QUICK_PROMPTS.map((qp) => (
                           <button
