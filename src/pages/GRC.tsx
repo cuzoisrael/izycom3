@@ -178,6 +178,10 @@ const GRC = () => {
 
   const send = async (text: string) => {
     if (!text.trim() || isLoading) return;
+    if (!user) {
+      toast.error("Please log in to use IZY-GRC-AI", { description: "Sign in to start a GRC consultation.", action: { label: "Log In", onClick: () => navigate("/auth") } });
+      return;
+    }
     const userMsg: Msg = { role: "user", content: text.trim() };
     const updated = [...messages, userMsg];
     setMessages(updated);
