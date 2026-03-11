@@ -45,6 +45,9 @@ const Header = () => {
           <Link to="/vapt" className="text-muted-foreground hover:text-destructive font-medium transition-colors flex items-center gap-1">
             <Shield className="w-4 h-4" /> VAPT
           </Link>
+          <Link to="/compliance-calendar" className="text-muted-foreground hover:text-primary font-medium transition-colors flex items-center gap-1">
+            <Calendar className="w-4 h-4" /> Calendar
+          </Link>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
