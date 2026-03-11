@@ -208,6 +208,51 @@ export type Database = {
           },
         ]
       }
+      compliance_task_completions: {
+        Row: {
+          completed_at: string | null
+          completed_by_name: string | null
+          country_code: string
+          created_at: string | null
+          evidence_url: string | null
+          id: string
+          month: number | null
+          notes: string | null
+          quarter: number | null
+          task_key: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_by_name?: string | null
+          country_code?: string
+          created_at?: string | null
+          evidence_url?: string | null
+          id?: string
+          month?: number | null
+          notes?: string | null
+          quarter?: number | null
+          task_key: string
+          user_id: string
+          year?: number
+        }
+        Update: {
+          completed_at?: string | null
+          completed_by_name?: string | null
+          country_code?: string
+          created_at?: string | null
+          evidence_url?: string | null
+          id?: string
+          month?: number | null
+          notes?: string | null
+          quarter?: number | null
+          task_key?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       content_views: {
         Row: {
           content_id: string
@@ -1006,6 +1051,33 @@ export type Database = {
           reason?: string
           source_id?: string | null
           source_type?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_preferences: {
+        Row: {
+          country_code: string
+          created_at: string | null
+          id: string
+          timezone: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          country_code?: string
+          created_at?: string | null
+          id?: string
+          timezone?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string | null
+          id?: string
+          timezone?: string | null
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: []

@@ -31,6 +31,7 @@ import GRC from "./pages/GRC";
 import GRCDashboard from "./pages/GRCDashboard";
 import GRCShared from "./pages/GRCShared";
 import VAPT from "./pages/VAPT";
+import ComplianceCalendar from "./pages/ComplianceCalendar";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +69,7 @@ const App = () => (
             <Route path="/grc-dashboard" element={<GRCDashboard />} />
             <Route path="/grc/shared/:token" element={<GRCShared />} />
             <Route path="/vapt" element={<VAPT />} />
+            <Route path="/compliance-calendar" element={<ComplianceCalendar />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
