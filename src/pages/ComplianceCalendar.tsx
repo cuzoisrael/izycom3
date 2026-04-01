@@ -14,8 +14,9 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
   Calendar, CheckCircle2, Clock, Globe, AlertTriangle, Shield, FileText,
-  ChevronLeft, ChevronRight, Loader2, BarChart3, Target, BookOpen
+  ChevronLeft, ChevronRight, Loader2, BarChart3, Target, BookOpen, Download
 } from "lucide-react";
+import { exportComplianceCSV, exportCompliancePDF } from "@/lib/complianceExport";
 import { toast } from "sonner";
 import LoginBanner from "@/components/LoginBanner";
 import {
