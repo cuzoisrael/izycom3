@@ -216,6 +216,14 @@ const ComplianceCalendar = () => {
                 {availableFrameworks.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
               </SelectContent>
             </Select>
+            <div className="flex gap-1">
+              <Button variant="outline" size="sm" onClick={() => exportCompliancePDF(tasks, deadlines, selectedCountry, selectedYear, completions)}>
+                <Download className="w-4 h-4 mr-1" /> PDF
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => exportComplianceCSV(tasks, deadlines, selectedCountry, selectedYear, completions)}>
+                <Download className="w-4 h-4 mr-1" /> CSV
+              </Button>
+            </div>
           </div>
         </div>
 
