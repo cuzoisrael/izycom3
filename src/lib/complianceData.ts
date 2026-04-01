@@ -26,6 +26,11 @@ export const COUNTRIES: Country[] = [
   { code: "EU", name: "European Union", flag: "🇪🇺", frameworks: ["GDPR", "NIS2", "DORA", "PCI DSS", "ISO 27001", "CSRD"] },
   { code: "NG", name: "Nigeria", flag: "🇳🇬", frameworks: ["NDPR", "NESREA", "CBN Guidelines", "ISO 27001", "FCPA", "Oil & Gas Content Act"] },
   { code: "AE", name: "United Arab Emirates", flag: "🇦🇪", frameworks: ["UAE PDPL", "NESA", "ADGM", "DIFC", "ISO 27001", "PCI DSS"] },
+  { code: "CA", name: "Canada", flag: "🇨🇦", frameworks: ["PIPEDA", "PHIPA", "PCI DSS", "ISO 27001", "OSFI B-13", "CASL"] },
+  { code: "AU", name: "Australia", flag: "🇦🇺", frameworks: ["Privacy Act", "APRA CPS 234", "Essential Eight", "PCI DSS", "ISO 27001", "SOCI Act"] },
+  { code: "IN", name: "India", flag: "🇮🇳", frameworks: ["DPDP Act", "IT Act 2000", "RBI Guidelines", "SEBI", "ISO 27001", "PCI DSS"] },
+  { code: "ZA", name: "South Africa", flag: "🇿🇦", frameworks: ["POPIA", "King IV", "ISO 27001", "PCI DSS", "ECTA", "NCA"] },
+  { code: "SG", name: "Singapore", flag: "🇸🇬", frameworks: ["PDPA", "MAS TRM", "Cybersecurity Act", "ISO 27001", "PCI DSS", "CSRO"] },
 ];
 
 export const FRAMEWORK_COLORS: Record<string, string> = {
