@@ -57,6 +57,31 @@ export const FRAMEWORK_COLORS: Record<string, string> = {
   "FCA": "bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300",
   "ADGM": "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
   "DIFC": "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+  // Canada
+  "PIPEDA": "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  "PHIPA": "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  "OSFI B-13": "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300",
+  "CASL": "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+  // Australia
+  "Privacy Act": "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+  "APRA CPS 234": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+  "Essential Eight": "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300",
+  "SOCI Act": "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300",
+  // India
+  "DPDP Act": "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+  "IT Act 2000": "bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300",
+  "RBI Guidelines": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
+  "SEBI": "bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300",
+  // South Africa
+  "POPIA": "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  "King IV": "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+  "ECTA": "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300",
+  "NCA": "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
+  // Singapore
+  "PDPA": "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  "MAS TRM": "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300",
+  "Cybersecurity Act": "bg-slate-100 text-slate-800 dark:bg-slate-900/30 dark:text-slate-300",
+  "CSRO": "bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300",
 };
 
 export const COMPLIANCE_TASKS: ComplianceTask[] = [
