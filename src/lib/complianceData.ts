@@ -201,6 +201,41 @@ export const COMPLIANCE_TASKS: ComplianceTask[] = [
   { key: "dec-year-end-reporting", title: "End of year compliance reporting", month: 12, frequency: "annual", frameworks: ["SOX", "ISO 27001"], countries: ["GLOBAL"], category: "Reporting" },
   { key: "dec-csrd-reporting", title: "CSRD sustainability reporting deadline", month: 12, frequency: "annual", frameworks: ["CSRD"], countries: ["EU"], category: "ESG" },
 
+  // CANADA-SPECIFIC
+  { key: "feb-pipeda-review", title: "PIPEDA annual compliance review", month: 2, frequency: "annual", frameworks: ["PIPEDA"], countries: ["CA"], category: "Privacy" },
+  { key: "apr-phipa-audit", title: "PHIPA health information audit", month: 4, frequency: "annual", frameworks: ["PHIPA"], countries: ["CA"], category: "Audit" },
+  { key: "jun-osfi-review", title: "OSFI B-13 technology risk assessment", month: 6, frequency: "annual", frameworks: ["OSFI B-13"], countries: ["CA"], category: "Risk" },
+  { key: "sep-casl-compliance", title: "CASL anti-spam compliance review", month: 9, frequency: "annual", frameworks: ["CASL"], countries: ["CA"], category: "Compliance" },
+  { key: "nov-pipeda-breach", title: "PIPEDA breach record annual review", month: 11, frequency: "annual", frameworks: ["PIPEDA"], countries: ["CA"], category: "Incident Response" },
+
+  // AUSTRALIA-SPECIFIC
+  { key: "jan-apra-234", title: "APRA CPS 234 information security compliance", month: 1, frequency: "annual", frameworks: ["APRA CPS 234"], countries: ["AU"], category: "Audit" },
+  { key: "mar-essential-eight", title: "Essential Eight maturity assessment", month: 3, frequency: "annual", frameworks: ["Essential Eight"], countries: ["AU"], category: "Security Testing" },
+  { key: "jun-privacy-act", title: "Privacy Act annual compliance review", month: 6, frequency: "annual", frameworks: ["Privacy Act"], countries: ["AU"], category: "Privacy" },
+  { key: "aug-soci-review", title: "SOCI Act critical infrastructure review", month: 8, frequency: "annual", frameworks: ["SOCI Act"], countries: ["AU"], category: "Security" },
+  { key: "oct-notifiable-breaches", title: "Notifiable Data Breaches scheme review", month: 10, frequency: "annual", frameworks: ["Privacy Act"], countries: ["AU"], category: "Incident Response" },
+
+  // INDIA-SPECIFIC
+  { key: "feb-dpdp-review", title: "DPDP Act annual compliance assessment", month: 2, frequency: "annual", frameworks: ["DPDP Act"], countries: ["IN"], category: "Privacy" },
+  { key: "apr-rbi-guidelines", title: "RBI cybersecurity framework assessment", month: 4, frequency: "annual", frameworks: ["RBI Guidelines"], countries: ["IN"], category: "Audit" },
+  { key: "jul-it-act-audit", title: "IT Act 2000 compliance audit", month: 7, frequency: "annual", frameworks: ["IT Act 2000"], countries: ["IN"], category: "Audit" },
+  { key: "sep-sebi-review", title: "SEBI cybersecurity framework review", month: 9, frequency: "annual", frameworks: ["SEBI"], countries: ["IN"], category: "Security" },
+  { key: "nov-cert-in-report", title: "CERT-In incident reporting review", month: 11, frequency: "annual", frameworks: ["IT Act 2000"], countries: ["IN"], category: "Incident Response" },
+
+  // SOUTH AFRICA-SPECIFIC
+  { key: "mar-popia-audit", title: "POPIA annual compliance audit", month: 3, frequency: "annual", frameworks: ["POPIA"], countries: ["ZA"], category: "Privacy" },
+  { key: "may-king-iv", title: "King IV governance review", month: 5, frequency: "annual", frameworks: ["King IV"], countries: ["ZA"], category: "Governance" },
+  { key: "jul-ecta-review", title: "ECTA electronic communications review", month: 7, frequency: "annual", frameworks: ["ECTA"], countries: ["ZA"], category: "Compliance" },
+  { key: "sep-nca-review", title: "NCA consumer protection review", month: 9, frequency: "annual", frameworks: ["NCA"], countries: ["ZA"], category: "Compliance" },
+  { key: "nov-popia-breach", title: "POPIA breach notification procedures review", month: 11, frequency: "annual", frameworks: ["POPIA"], countries: ["ZA"], category: "Incident Response" },
+
+  // SINGAPORE-SPECIFIC
+  { key: "jan-pdpa-review", title: "PDPA annual compliance review", month: 1, frequency: "annual", frameworks: ["PDPA"], countries: ["SG"], category: "Privacy" },
+  { key: "apr-mas-trm", title: "MAS TRM technology risk assessment", month: 4, frequency: "annual", frameworks: ["MAS TRM"], countries: ["SG"], category: "Risk" },
+  { key: "jun-cybersecurity-act", title: "Cybersecurity Act CII assessment", month: 6, frequency: "annual", frameworks: ["Cybersecurity Act"], countries: ["SG"], category: "Security" },
+  { key: "aug-csro-review", title: "CSRO cybersecurity readiness review", month: 8, frequency: "annual", frameworks: ["CSRO"], countries: ["SG"], category: "Security" },
+  { key: "oct-pdpa-dpo", title: "PDPA Data Protection Officer review", month: 10, frequency: "annual", frameworks: ["PDPA"], countries: ["SG"], category: "Governance" },
+
   // QUARTERLY
   { key: "q-sox-testing", title: "SOX controls testing", frequency: "quarterly", frameworks: ["SOX"], countries: ["US"], category: "Audit" },
   { key: "q-pci-scans", title: "PCI DSS vulnerability scans", frequency: "quarterly", frameworks: ["PCI DSS"], countries: ["GLOBAL"], category: "Security Testing" },
