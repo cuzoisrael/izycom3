@@ -299,6 +299,39 @@ export const REGULATORY_DEADLINES: RegulatoryDeadline[] = [
   { framework: "CCPA", requirement: "Consumer request response", deadline: "Within 45 days", countries: ["US"] },
   { framework: "DORA", requirement: "ICT risk management framework review", deadline: "Annual", countries: ["EU"] },
   { framework: "CSRD", requirement: "Sustainability reporting", deadline: "Fiscal year end", countries: ["EU"] },
+  // Canada
+  { framework: "PIPEDA", requirement: "Breach notification to OPC", deadline: "As soon as feasible", countries: ["CA"] },
+  { framework: "PIPEDA", requirement: "Breach record retention", deadline: "24 months", countries: ["CA"] },
+  { framework: "PIPEDA", requirement: "Access requests", deadline: "Within 30 days", countries: ["CA"] },
+  { framework: "OSFI B-13", requirement: "Technology risk self-assessment", deadline: "Annual", countries: ["CA"] },
+  { framework: "CASL", requirement: "Consent review and documentation", deadline: "Ongoing", countries: ["CA"] },
+  // Australia
+  { framework: "Privacy Act", requirement: "Notifiable data breach report", deadline: "Within 30 days", countries: ["AU"] },
+  { framework: "Privacy Act", requirement: "Privacy impact assessment", deadline: "Before new projects", countries: ["AU"] },
+  { framework: "APRA CPS 234", requirement: "Information security capability assessment", deadline: "Annual", countries: ["AU"] },
+  { framework: "APRA CPS 234", requirement: "Incident notification to APRA", deadline: "Within 72 hours", countries: ["AU"] },
+  { framework: "Essential Eight", requirement: "Maturity model assessment", deadline: "Annual", countries: ["AU"] },
+  { framework: "SOCI Act", requirement: "Critical infrastructure risk management", deadline: "Annual", countries: ["AU"] },
+  // India
+  { framework: "DPDP Act", requirement: "Data breach notification to Board", deadline: "Without delay", countries: ["IN"] },
+  { framework: "DPDP Act", requirement: "Data principal rights response", deadline: "As prescribed", countries: ["IN"] },
+  { framework: "IT Act 2000", requirement: "CERT-In incident reporting", deadline: "Within 6 hours", countries: ["IN"] },
+  { framework: "RBI Guidelines", requirement: "Cyber security audit", deadline: "Annual", countries: ["IN"] },
+  { framework: "RBI Guidelines", requirement: "Incident reporting to RBI", deadline: "Within 6 hours", countries: ["IN"] },
+  { framework: "SEBI", requirement: "Cyber security framework review", deadline: "Annual", countries: ["IN"] },
+  // South Africa
+  { framework: "POPIA", requirement: "Breach notification to Information Regulator", deadline: "As soon as reasonably possible", countries: ["ZA"] },
+  { framework: "POPIA", requirement: "Data subject access request", deadline: "Within 30 days", countries: ["ZA"] },
+  { framework: "POPIA", requirement: "Impact assessment", deadline: "Before processing", countries: ["ZA"] },
+  { framework: "King IV", requirement: "IT governance report", deadline: "Annual", countries: ["ZA"] },
+  { framework: "ECTA", requirement: "Electronic communications compliance", deadline: "Ongoing", countries: ["ZA"] },
+  // Singapore
+  { framework: "PDPA", requirement: "Data breach notification to PDPC", deadline: "Within 3 days", countries: ["SG"] },
+  { framework: "PDPA", requirement: "Access and correction requests", deadline: "Within 30 days", countries: ["SG"] },
+  { framework: "MAS TRM", requirement: "Technology risk management review", deadline: "Annual", countries: ["SG"] },
+  { framework: "MAS TRM", requirement: "Incident reporting to MAS", deadline: "Within 1 hour", countries: ["SG"] },
+  { framework: "Cybersecurity Act", requirement: "CII compliance audit", deadline: "Annual", countries: ["SG"] },
+  { framework: "Cybersecurity Act", requirement: "Cybersecurity incident reporting", deadline: "Within 2 hours", countries: ["SG"] },
 ];
 
 export const MONTH_NAMES = [
