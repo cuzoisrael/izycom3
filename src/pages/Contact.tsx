@@ -51,14 +51,14 @@ const contactInfo = [
   {
     icon: Phone,
     title: "Call Us",
-    details: "+234 123 456 7890",
+    details: "+234 706 458 2355",
     description: "Mon-Fri, 9AM-5PM WAT",
-    href: "tel:+2341234567890"
+    href: "tel:+2347064582355"
   },
   {
     icon: MapPin,
     title: "Visit Us",
-    details: "Lagos, Nigeria",
+    details: "CBD, Abuja, Nigeria",
     description: "By appointment only",
     href: "#"
   },

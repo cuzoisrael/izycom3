@@ -95,11 +95,11 @@ const Footer = () => {
             <ul className="space-y-4 text-background/70">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 mt-0.5 shrink-0 text-accent" />
-                <span>Lagos, Nigeria</span>
+                <span>CBD, Abuja, Nigeria</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 shrink-0 text-accent" />
-                <span>+234 123 456 7890</span>
+                <a href="tel:+2347064582355" className="hover:text-accent transition-colors">+234 706 458 2355</a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 shrink-0 text-accent" />
