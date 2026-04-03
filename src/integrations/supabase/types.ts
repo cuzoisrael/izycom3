@@ -1243,6 +1243,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      grade_quiz_attempt: {
+        Args: { p_answers: Json; p_attempt_id: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1265,6 +1269,15 @@ export type Database = {
       is_instructor: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       is_support: { Args: { _user_id: string }; Returns: boolean }
+      log_audit: {
+        Args: {
+          p_action: string
+          p_metadata?: Json
+          p_target_id?: string
+          p_target_type: string
+        }
+        Returns: undefined
+      }
       verify_certificate: {
         Args: { p_certificate_number: string }
         Returns: {
