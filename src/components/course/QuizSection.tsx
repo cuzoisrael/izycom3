@@ -150,68 +150,27 @@ const QuizSection = ({ courseId }: QuizSectionProps) => {
     mutationFn: async () => {
       if (!currentAttemptId || !questions || !activeQuiz) throw new Error("No active attempt");
 
-      // Fetch correct answers server-side at submission time
-      const questionIds = questions.map(q => q.id);
-      const { data: correctOptions, error: correctError } = await supabase
-        .from("quiz_options")
-        .select("id, question_id, is_correct")
-        .in("question_id", questionIds)
-        .eq("is_correct", true);
+      // Build answers array for server-side grading
+      const answerPayload = questions
+        .filter(q => answers[q.id])
+        .map(q => ({
+          question_id: q.id,
+          selected_option_id: answers[q.id],
+        }));
 
-      if (correctError) throw correctError;
+      // Call the secure server-side grading function
+      const { data, error } = await supabase.rpc("grade_quiz_attempt", {
+        p_attempt_id: currentAttemptId,
+        p_answers: answerPayload,
+      });
 
-      const correctMap: Record<string, string> = {};
-      for (const opt of correctOptions || []) {
-        if (opt.question_id) correctMap[opt.question_id] = opt.id;
-      }
+      if (error) throw error;
 
-      // Calculate score
-      let score = 0;
-      let totalPoints = 0;
-      const correctAnswers: Record<string, string> = {};
-
-      for (const question of questions) {
-        totalPoints += question.points;
-        const selectedOptionId = answers[question.id];
-        const correctOptionId = correctMap[question.id];
-        
-        if (correctOptionId) {
-          correctAnswers[question.id] = correctOptionId;
-          if (selectedOptionId === correctOptionId) {
-            score += question.points;
-          }
-        }
-
-        // Save answer
-        if (selectedOptionId) {
-          await supabase.from("quiz_answers").insert({
-            attempt_id: currentAttemptId,
-            question_id: question.id,
-            selected_option_id: selectedOptionId,
-            is_correct: selectedOptionId === correctOptionId,
-          });
-        }
-      }
-
-      const quiz = quizzes?.find(q => q.id === activeQuiz);
-      const percentage = totalPoints > 0 ? (score / totalPoints) * 100 : 0;
-      const passed = percentage >= (quiz?.passing_score || 70);
-
-      // Update attempt
-      await supabase
-        .from("quiz_attempts")
-        .update({
-          score,
-          total_points: totalPoints,
-          passed,
-          completed_at: new Date().toISOString(),
-        })
-        .eq("id", currentAttemptId);
-
-      return { score, total: totalPoints, passed, correctAnswers };
+      const result = data as { score: number; total: number; passed: boolean; percentage: number; correctAnswers: Record<string, string> };
+      return result;
     },
     onSuccess: (data) => {
-      setResults(data);
+      setResults({ score: data.score, total: data.total, passed: data.passed, correctAnswers: data.correctAnswers });
       setShowResults(true);
       setCurrentAttemptId(null);
       queryClient.invalidateQueries({ queryKey: ["quiz-attempts", activeQuiz] });
