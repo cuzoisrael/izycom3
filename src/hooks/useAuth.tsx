@@ -109,11 +109,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logAudit = async (action: string, targetType: string, targetId?: string, metadata?: Record<string, unknown>) => {
     if (!user) return;
-    await supabase.rpc("log_audit", {
+    await supabase.rpc("log_audit" as any, {
       p_action: action,
       p_target_type: targetType,
       p_target_id: targetId || null,
-      p_metadata: metadata || {},
+      p_metadata: (metadata || {}) as any,
     });
   };
 
