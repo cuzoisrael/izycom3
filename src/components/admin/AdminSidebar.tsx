@@ -24,6 +24,8 @@ const menuItems = [
   { title: "Content", url: "/admin/content", icon: FileText },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Audit Logs", url: "/admin/audit-logs", icon: ScrollText },
+  { title: "Instructor Apps", url: "/admin/instructor-applications", icon: GraduationCap },
+  { title: "Bank Payments", url: "/admin/bank-payments", icon: Banknote },
 ];
 
 const AdminSidebar = () => {
