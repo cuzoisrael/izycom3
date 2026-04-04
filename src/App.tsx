@@ -35,6 +35,9 @@ import VAPT from "./pages/VAPT";
 import ComplianceCalendar from "./pages/ComplianceCalendar";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
+import InstructorApplication from "./pages/InstructorApplication";
+import InstructorApplications from "./pages/admin/InstructorApplications";
+import BankPayments from "./pages/admin/BankPayments";
 
 const queryClient = new QueryClient();
 
