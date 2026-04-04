@@ -81,6 +81,7 @@ const App = () => (
               <Route path="/compliance-calendar" element={<ComplianceCalendar />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
+              <Route path="/become-instructor" element={<InstructorApplication />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
