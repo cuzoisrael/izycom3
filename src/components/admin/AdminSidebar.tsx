@@ -1,4 +1,4 @@
-import { LayoutDashboard, BookOpen, Users, FileText, BarChart3, Settings, LogOut, ChevronLeft, ScrollText } from "lucide-react";
+import { LayoutDashboard, BookOpen, Users, FileText, BarChart3, Settings, LogOut, ChevronLeft, ScrollText, GraduationCap, Banknote } from "lucide-react";
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import {
