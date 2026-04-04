@@ -78,12 +78,12 @@ const BankTransferPayment = ({ courseId, courseName, price, onSubmitted }: BankT
       <div className="flex items-center gap-2 text-sm p-3 bg-muted rounded-lg">
         {existingSubmission.status === "pending" ? (
           <>
-            <Clock className="w-4 h-4 text-yellow-500" />
+            <Clock className="w-4 h-4 text-muted-foreground" />
             <span>Bank transfer verification pending</span>
           </>
         ) : existingSubmission.status === "verified" ? (
           <>
-            <CheckCircle className="w-4 h-4 text-green-500" />
+            <CheckCircle className="w-4 h-4 text-primary" />
             <span>Payment verified — you can now enroll!</span>
           </>
         ) : (
