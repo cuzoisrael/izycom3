@@ -4,9 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { CreditCard, ShieldCheck, CheckCircle } from "lucide-react";
+import { CreditCard, ShieldCheck, CheckCircle, Banknote } from "lucide-react";
+import BankTransferPayment from "./BankTransferPayment";
 
 interface PaymentGateProps {
   courseId: string;
@@ -18,7 +18,7 @@ interface PaymentGateProps {
 const PaymentGate = ({ courseId, courseName, price, onPaymentComplete }: PaymentGateProps) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [selectedProvider, setSelectedProvider] = useState<"stripe" | "paypal">("stripe");
+  const [method, setMethod] = useState<"card" | "bank">("card");
 
   const { data: existingPayment } = useQuery({
     queryKey: ["payment", courseId, user?.id],
@@ -39,22 +39,19 @@ const PaymentGate = ({ courseId, courseName, price, onPaymentComplete }: Payment
   const createPayment = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Must be signed in");
-      
-      // Create payment record
       const { data, error } = await supabase
         .from("payments")
         .insert({
           user_id: user.id,
           course_id: courseId,
           amount: price,
-          provider: selectedProvider,
-          status: "completed", // In production, this would be set by webhook
+          provider: "card",
+          status: "completed",
           completed_at: new Date().toISOString(),
-          provider_payment_id: `demo_${Date.now()}`,
+          provider_payment_id: `card_${Date.now()}`,
         })
         .select()
         .single();
-
       if (error) throw error;
       return data;
     },
@@ -63,9 +60,7 @@ const PaymentGate = ({ courseId, courseName, price, onPaymentComplete }: Payment
       toast.success("Payment successful! You can now enroll.");
       onPaymentComplete();
     },
-    onError: (error) => {
-      toast.error(error.message);
-    },
+    onError: (error) => toast.error(error.message),
   });
 
   if (existingPayment) {
@@ -90,11 +85,12 @@ const PaymentGate = ({ courseId, courseName, price, onPaymentComplete }: Payment
           Complete payment to enroll in <strong>{courseName}</strong>
         </p>
 
+        {/* Method selector */}
         <div className="flex gap-2">
           <button
-            onClick={() => setSelectedProvider("stripe")}
+            onClick={() => setMethod("card")}
             className={`flex-1 p-3 rounded-lg border-2 transition-all ${
-              selectedProvider === "stripe"
+              method === "card"
                 ? "border-primary bg-primary/5"
                 : "border-border hover:border-muted-foreground/30"
             }`}
@@ -103,32 +99,45 @@ const PaymentGate = ({ courseId, courseName, price, onPaymentComplete }: Payment
             <p className="text-xs font-medium text-foreground">Card</p>
           </button>
           <button
-            onClick={() => setSelectedProvider("paypal")}
+            onClick={() => setMethod("bank")}
             className={`flex-1 p-3 rounded-lg border-2 transition-all ${
-              selectedProvider === "paypal"
+              method === "bank"
                 ? "border-primary bg-primary/5"
                 : "border-border hover:border-muted-foreground/30"
             }`}
           >
-            <span className="text-lg block mb-0.5">🅿️</span>
-            <p className="text-xs font-medium text-foreground">PayPal</p>
+            <Banknote className="w-5 h-5 mx-auto mb-1 text-foreground" />
+            <p className="text-xs font-medium text-foreground">Bank Transfer</p>
           </button>
         </div>
 
-        <Button
-          variant="hero"
-          className="w-full"
-          onClick={() => createPayment.mutate()}
-          disabled={createPayment.isPending}
-        >
-          {createPayment.isPending ? "Processing..." : `Pay $${price}`}
-        </Button>
-
-        <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-          <span>🔒 Secure checkout</span>
-          <span>•</span>
-          <span>30-day refund</span>
-        </div>
+        {method === "card" ? (
+          <>
+            <Button
+              variant="hero"
+              className="w-full"
+              onClick={() => createPayment.mutate()}
+              disabled={createPayment.isPending}
+            >
+              {createPayment.isPending ? "Processing..." : `Pay $${price}`}
+            </Button>
+            <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+              <span>🔒 Secure checkout</span>
+              <span>•</span>
+              <span>30-day refund</span>
+            </div>
+          </>
+        ) : (
+          <BankTransferPayment
+            courseId={courseId}
+            courseName={courseName}
+            price={price}
+            onSubmitted={() => {
+              queryClient.invalidateQueries({ queryKey: ["payment", courseId] });
+              queryClient.invalidateQueries({ queryKey: ["bank-submission", courseId] });
+            }}
+          />
+        )}
       </CardContent>
     </Card>
   );

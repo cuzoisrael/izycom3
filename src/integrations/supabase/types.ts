@@ -148,6 +148,68 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_payment_submissions: {
+        Row: {
+          amount: number
+          bank_name: string | null
+          course_id: string
+          created_at: string
+          currency: string | null
+          id: string
+          notes: string | null
+          proof_url: string | null
+          reference_number: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          transfer_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          bank_name?: string | null
+          course_id: string
+          created_at?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          proof_url?: string | null
+          reference_number: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          transfer_date: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          bank_name?: string | null
+          course_id?: string
+          created_at?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          proof_url?: string | null
+          reference_number?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          transfer_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_payment_submissions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           certificate_number: string
@@ -672,6 +734,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      instructor_applications: {
+        Row: {
+          bio: string | null
+          created_at: string
+          email: string
+          experience_years: number | null
+          expertise: string
+          full_name: string
+          id: string
+          motivation: string | null
+          portfolio_url: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          email: string
+          experience_years?: number | null
+          expertise: string
+          full_name: string
+          id?: string
+          motivation?: string | null
+          portfolio_url?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          email?: string
+          experience_years?: number | null
+          expertise?: string
+          full_name?: string
+          id?: string
+          motivation?: string | null
+          portfolio_url?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       lesson_completions: {
         Row: {

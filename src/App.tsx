@@ -35,6 +35,9 @@ import VAPT from "./pages/VAPT";
 import ComplianceCalendar from "./pages/ComplianceCalendar";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
+import InstructorApplication from "./pages/InstructorApplication";
+import InstructorApplications from "./pages/admin/InstructorApplications";
+import BankPayments from "./pages/admin/BankPayments";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +65,8 @@ const App = () => (
               <Route path="/admin/content" element={<Content />} />
               <Route path="/admin/analytics" element={<Analytics />} />
               <Route path="/admin/audit-logs" element={<AuditLogs />} />
+              <Route path="/admin/instructor-applications" element={<InstructorApplications />} />
+              <Route path="/admin/bank-payments" element={<BankPayments />} />
               <Route path="/instructor" element={<InstructorDashboard />} />
               <Route path="/instructor/courses" element={<InstructorCourses />} />
               <Route path="/instructor/students" element={<InstructorStudents />} />
@@ -76,6 +81,7 @@ const App = () => (
               <Route path="/compliance-calendar" element={<ComplianceCalendar />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
+              <Route path="/become-instructor" element={<InstructorApplication />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

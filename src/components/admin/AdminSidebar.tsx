@@ -1,4 +1,4 @@
-import { LayoutDashboard, BookOpen, Users, FileText, BarChart3, Settings, LogOut, ChevronLeft, ScrollText } from "lucide-react";
+import { LayoutDashboard, BookOpen, Users, FileText, BarChart3, Settings, LogOut, ChevronLeft, ScrollText, GraduationCap, Banknote } from "lucide-react";
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -24,6 +24,8 @@ const menuItems = [
   { title: "Content", url: "/admin/content", icon: FileText },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Audit Logs", url: "/admin/audit-logs", icon: ScrollText },
+  { title: "Instructor Apps", url: "/admin/instructor-applications", icon: GraduationCap },
+  { title: "Bank Payments", url: "/admin/bank-payments", icon: Banknote },
 ];
 
 const AdminSidebar = () => {
