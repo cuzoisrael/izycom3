@@ -48,6 +48,9 @@ const Header = () => {
           <Link to="/compliance-calendar" className="text-muted-foreground hover:text-primary font-medium transition-colors flex items-center gap-1">
             <Calendar className="w-4 h-4" /> Calendar
           </Link>
+          <Link to="/become-instructor" className="text-muted-foreground hover:text-primary font-medium transition-colors flex items-center gap-1">
+            <GraduationCap className="w-4 h-4" /> Teach
+          </Link>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
