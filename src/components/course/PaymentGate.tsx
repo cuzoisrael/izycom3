@@ -119,7 +119,7 @@ const PaymentGate = ({ courseId, courseName, price, onPaymentComplete }: Payment
               onClick={() => createPayment.mutate()}
               disabled={createPayment.isPending}
             >
-              {createPayment.isPending ? "Processing..." : `Pay $${price}`}
+              {createPayment.isPending ? "Processing..." : `Pay ₦${price.toLocaleString()}`}
             </Button>
             <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
               <span>🔒 Secure checkout</span>
