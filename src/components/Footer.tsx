@@ -70,9 +70,9 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-5 text-background">Company</h4>
             <ul className="space-y-3 text-background/70">
-              <li><a href="#" className="hover:text-accent transition-colors">About Us</a></li>
-              <li><a href="#courses" className="hover:text-accent transition-colors">Our Courses</a></li>
-              <li><a href="#" className="hover:text-accent transition-colors">Instructors</a></li>
+              <li><Link to="/about" className="hover:text-accent transition-colors">About Us</Link></li>
+              <li><Link to="/courses" className="hover:text-accent transition-colors">Our Courses</Link></li>
+              <li><Link to="/become-instructor" className="hover:text-accent transition-colors">Become an Instructor</Link></li>
               <li><a href="#" className="hover:text-accent transition-colors">Careers</a></li>
               <li><a href="#" className="hover:text-accent transition-colors">Blog</a></li>
             </ul>

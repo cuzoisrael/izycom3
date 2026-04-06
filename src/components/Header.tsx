@@ -144,6 +144,9 @@ const Header = () => {
             <Link to="/compliance-calendar" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
               <Calendar className="w-4 h-4" /> Compliance Calendar
             </Link>
+            <Link to="/become-instructor" className="text-muted-foreground hover:text-primary hover:bg-muted px-4 py-3 rounded-lg font-medium transition-colors flex items-center gap-2">
+              <GraduationCap className="w-4 h-4" /> Become an Instructor
+            </Link>
             <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border">
               {user ? (
                 <>
