@@ -108,7 +108,7 @@ const BankTransferPayment = ({ courseId, courseName, price, onSubmitted }: BankT
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Transfer <strong>${price}</strong> to our bank account, then submit the details below.
+          Transfer <strong>₦{price.toLocaleString()}</strong> to one of our bank accounts below, then submit the details.
         </p>
 
         {/* Bank Details */}
