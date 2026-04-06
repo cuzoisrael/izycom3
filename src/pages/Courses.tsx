@@ -421,8 +421,8 @@ const Courses = () => {
                           <div className="pt-4 px-2">
                             <Slider value={priceRange} onValueChange={setPriceRange} max={1000} min={0} step={10} className="mb-4" />
                             <div className="flex items-center justify-between text-sm text-muted-foreground">
-                              <span>${priceRange[0]}</span>
-                              <span>${priceRange[1]}</span>
+                              <span>₦{priceRange[0].toLocaleString()}</span>
+                              <span>₦{priceRange[1].toLocaleString()}</span>
                             </div>
                           </div>
                         </AccordionContent>
@@ -586,10 +586,10 @@ const Courses = () => {
                                 "Free"
                               ) : (
                                 <>
-                                  ${Number(course.price).toFixed(2)}
+                                  ₦{Number(course.price).toLocaleString()}
                                   {course.original_price && (
                                     <span className="text-sm text-muted-foreground line-through ml-2">
-                                      ${Number(course.original_price).toFixed(2)}
+                                      ₦{Number(course.original_price).toLocaleString()}
                                     </span>
                                   )}
                                 </>

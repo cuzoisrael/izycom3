@@ -133,7 +133,7 @@ const BankPayments = () => {
                   {filtered.map((sub: any) => (
                     <TableRow key={sub.id}>
                       <TableCell className="font-medium">{(sub as any).courses?.title || "Unknown"}</TableCell>
-                      <TableCell>${sub.amount}</TableCell>
+                      <TableCell>₦{Number(sub.amount).toLocaleString()}</TableCell>
                       <TableCell className="font-mono text-sm">{sub.reference_number}</TableCell>
                       <TableCell>{sub.bank_name || "-"}</TableCell>
                       <TableCell>{new Date(sub.transfer_date).toLocaleDateString()}</TableCell>

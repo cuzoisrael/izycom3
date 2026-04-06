@@ -120,11 +120,11 @@ const EnrollmentCard = ({
         {/* Price */}
         <div className="flex items-baseline gap-3">
           <span className="text-4xl font-bold text-foreground">
-            {isFree ? "Free" : `$${price}`}
+            {isFree ? "Free" : `₦${price?.toLocaleString()}`}
           </span>
           {originalPrice && !isFree && (
             <>
-              <span className="text-xl text-muted-foreground line-through">${originalPrice}</span>
+              <span className="text-xl text-muted-foreground line-through">₦{originalPrice?.toLocaleString()}</span>
               <span className="bg-accent/10 text-accent px-2 py-1 rounded-full text-sm font-semibold">
                 {discount}% off
               </span>
