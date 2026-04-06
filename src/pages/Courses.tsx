@@ -586,10 +586,10 @@ const Courses = () => {
                                 "Free"
                               ) : (
                                 <>
-                                  ${Number(course.price).toFixed(2)}
+                                  ₦{Number(course.price).toLocaleString()}
                                   {course.original_price && (
                                     <span className="text-sm text-muted-foreground line-through ml-2">
-                                      ${Number(course.original_price).toFixed(2)}
+                                      ₦{Number(course.original_price).toLocaleString()}
                                     </span>
                                   )}
                                 </>

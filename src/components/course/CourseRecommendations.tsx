@@ -175,7 +175,7 @@ const CourseRecommendations = ({
                 )}
                 <div className="flex items-center justify-between mt-3">
                   <span className="text-sm font-semibold text-primary">
-                    {Number(course.price) === 0 ? "Free" : `$${Number(course.price).toFixed(2)}`}
+                    {Number(course.price) === 0 ? "Free" : `₦${Number(course.price).toLocaleString()}`}
                   </span>
                   <Button variant="ghost" size="sm" className="text-xs">
                     View →
