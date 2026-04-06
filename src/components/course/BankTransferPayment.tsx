@@ -112,22 +112,26 @@ const BankTransferPayment = ({ courseId, courseName, price, onSubmitted }: BankT
         </p>
 
         {/* Bank Details */}
-        <div className="bg-muted/50 rounded-lg p-4 space-y-2 text-sm">
+        <div className="bg-muted/50 rounded-lg p-4 space-y-4 text-sm">
           <h4 className="font-semibold text-foreground mb-2">Bank Account Details</h4>
-          {Object.entries({
-            "Account Name": BANK_DETAILS.bankName,
-            "Account Number": BANK_DETAILS.accountNumber,
-            "Routing Number": BANK_DETAILS.routingNumber,
-            "SWIFT Code": BANK_DETAILS.swiftCode,
-            "Bank": BANK_DETAILS.bankAddress,
-          }).map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between">
-              <span className="text-muted-foreground">{label}:</span>
-              <div className="flex items-center gap-1">
-                <span className="font-mono font-medium">{value}</span>
-                <button onClick={() => copyToClipboard(value)} className="p-1 hover:bg-muted rounded">
-                  <Copy className="w-3 h-3 text-muted-foreground" />
-                </button>
+          {BANK_ACCOUNTS.map((account, idx) => (
+            <div key={idx} className="space-y-1 pb-3 border-b border-border last:border-0 last:pb-0">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Bank:</span>
+                <span className="font-medium">{account.bankName}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Account Name:</span>
+                <span className="font-medium">{account.accountName}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Account Number:</span>
+                <div className="flex items-center gap-1">
+                  <span className="font-mono font-medium">{account.accountNumber}</span>
+                  <button onClick={() => copyToClipboard(account.accountNumber)} className="p-1 hover:bg-muted rounded">
+                    <Copy className="w-3 h-3 text-muted-foreground" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
