@@ -17,13 +17,18 @@ interface BankTransferPaymentProps {
   onSubmitted: () => void;
 }
 
-const BANK_DETAILS = {
-  bankName: "IZYCOM Holdings Ltd",
-  accountNumber: "1234567890",
-  routingNumber: "021000021",
-  swiftCode: "IZYCOMXX",
-  bankAddress: "First National Bank, Business District",
-};
+const BANK_ACCOUNTS = [
+  {
+    accountName: "IZYCOM CONSULTS LTD",
+    accountNumber: "8751087016",
+    bankName: "FCMB",
+  },
+  {
+    accountName: "IZYCOM CONSULTS LTD",
+    accountNumber: "5600914295",
+    bankName: "Fidelity Bank",
+  },
+];
 
 const BankTransferPayment = ({ courseId, courseName, price, onSubmitted }: BankTransferPaymentProps) => {
   const { user } = useAuth();
