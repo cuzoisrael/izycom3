@@ -236,7 +236,7 @@ const Courses = () => {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="price">Price ($)</Label>
+                    <Label htmlFor="price">Price (₦)</Label>
                     <Input
                       id="price"
                       type="number"
@@ -247,7 +247,7 @@ const Courses = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="original_price">Original Price ($)</Label>
+                    <Label htmlFor="original_price">Original Price (₦)</Label>
                     <Input
                       id="original_price"
                       type="number"
@@ -348,7 +348,7 @@ const Courses = () => {
                       </TableCell>
                       <TableCell>{course.category || "-"}</TableCell>
                       <TableCell>{course.level}</TableCell>
-                      <TableCell>${course.price || 0}</TableCell>
+                      <TableCell>₦{Number(course.price || 0).toLocaleString()}</TableCell>
                       <TableCell>
                         <Badge variant={course.is_published ? "default" : "secondary"}>
                           {course.is_published ? "Published" : "Draft"}
