@@ -14,43 +14,51 @@ import {
   CheckCircle,
   Linkedin,
   Mail,
-  ArrowRight
+  ArrowRight,
+  Code,
+  Cpu,
+  BriefcaseBusiness
 } from "lucide-react";
 import logoIzycom from "@/assets/logo-izycom.png";
+import aboutHero from "@/assets/about-hero.jpg";
+import teamCiu from "@/assets/team-ciu.jpg";
+import teamChinyere from "@/assets/team-chinyere.jpg";
+import teamFanny from "@/assets/team-fanny.jpg";
+import teamChizulum from "@/assets/team-chizulum.jpg";
 
 const teamMembers = [
   {
-    name: "Dr. Emmanuel Okonkwo",
-    role: "Founder & CEO",
-    bio: "20+ years in corporate training and organizational development. PhD in Business Administration.",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=face",
+    name: "C.I.U",
+    role: "Chief Executive Officer",
+    bio: "Visionary leader with deep expertise in ICT consulting and business strategy. Drives IZYCOM's mission to transform ideas into impactful solutions.",
+    image: teamCiu,
     linkedin: "#"
   },
   {
-    name: "Adaeze Nwankwo",
-    role: "Chief Learning Officer",
-    bio: "Former L&D Director at Fortune 500. Expert in curriculum design and adult learning.",
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&h=300&fit=crop&crop=face",
+    name: "Chinyere Dominic",
+    role: "Chief Financial Officer",
+    bio: "Seasoned financial strategist ensuring fiscal excellence and sustainable growth across all IZYCOM operations and partnerships.",
+    image: teamChinyere,
     linkedin: "#"
   },
   {
-    name: "Chukwuemeka Adeyemi",
-    role: "Head of Technology",
-    bio: "15+ years in EdTech. Built learning platforms serving millions of users globally.",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop&crop=face",
+    name: "Fanny Unaka",
+    role: "Human Resources Manager",
+    bio: "People-first leader fostering a culture of innovation, collaboration, and professional development within IZYCOM.",
+    image: teamFanny,
     linkedin: "#"
   },
   {
-    name: "Ngozi Okafor",
-    role: "Director of Partnerships",
-    bio: "Strategic partnerships expert. Connected 500+ organizations with quality training.",
-    image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&h=300&fit=crop&crop=face",
+    name: "Chizulum Zoagba",
+    role: "General Manager",
+    bio: "Operations expert ensuring seamless delivery of IZYCOM's consulting, training, and technology services to clients across Africa.",
+    image: teamChizulum,
     linkedin: "#"
   }
 ];
 
 const achievements = [
-  { number: "50,000+", label: "Professionals Trained" },
+  { number: "2016", label: "Year Founded" },
   { number: "500+", label: "Corporate Partners" },
   { number: "200+", label: "Expert Courses" },
   { number: "15+", label: "Countries Served" }
@@ -60,7 +68,7 @@ const values = [
   {
     icon: Target,
     title: "Excellence",
-    description: "We deliver world-class training that meets international standards and exceeds expectations."
+    description: "We deliver world-class training and consulting that meets international standards and exceeds expectations."
   },
   {
     icon: Users,
@@ -70,7 +78,7 @@ const values = [
   {
     icon: BookOpen,
     title: "Innovation",
-    description: "We continuously evolve our methods and technologies to deliver cutting-edge learning experiences."
+    description: "We continuously evolve our methods and technologies to deliver cutting-edge solutions."
   },
   {
     icon: Award,
@@ -79,10 +87,33 @@ const values = [
   }
 ];
 
+const services = [
+  {
+    icon: Cpu,
+    title: "ICT Solutions",
+    description: "Information and communication technology consulting tailored to your business needs."
+  },
+  {
+    icon: Code,
+    title: "Software Development",
+    description: "Custom software solutions and business process automation to streamline operations."
+  },
+  {
+    icon: BriefcaseBusiness,
+    title: "Corporate Training",
+    description: "Professional development programs designed to upskill teams and drive organizational growth."
+  },
+  {
+    icon: Globe,
+    title: "Business Consulting",
+    description: "Strategic guidance to navigate market complexities and seize growth opportunities."
+  }
+];
+
 const certifications = [
+  "CAC Registered (August 2021)",
   "ISO 9001:2015 Certified",
   "PMI Authorized Training Partner",
-  "SHRM Recertification Provider",
   "CIPD Approved Centre"
 ];
 
@@ -91,21 +122,31 @@ const About = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-primary via-primary/95 to-primary/90 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
+      {/* Hero Section with Image */}
+      <section className="relative pt-20 min-h-[70vh] flex items-center overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={aboutHero} 
+            alt="IZYCOM team collaborating" 
+            className="w-full h-full object-cover"
+            width={1920}
+            height={800}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/80 to-primary/60" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10 py-20">
+          <div className="max-w-3xl">
             <Badge variant="secondary" className="mb-6 bg-accent/20 text-accent border-accent/30">
-              Established 2010
+              Founded 2016 · CAC Registered 2021
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 heading-display">
-              Empowering Africa's
-              <span className="block text-accent">Professional Excellence</span>
+              Transforming Ideas Into
+              <span className="block text-accent">Impactful Solutions</span>
             </h1>
-            <p className="text-xl text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
-              IZYCOM Consults Ltd is a premier professional training and development company 
-              dedicated to transforming careers and organizations across Africa and beyond.
+            <p className="text-xl text-primary-foreground/85 max-w-2xl leading-relaxed">
+              IZYCOM CONSULTS LTD is a leading consultancy firm dedicated to delivering 
+              innovative solutions in ICT, software development, business process automation, 
+              and corporate training across Nigeria and beyond.
             </p>
           </div>
         </div>
@@ -127,34 +168,34 @@ const About = () => {
         </div>
       </section>
 
-      {/* Mission & Vision */}
+      {/* Our Story */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <div>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Target className="w-6 h-6 text-primary" />
-                </div>
-                <h2 className="text-3xl font-bold text-foreground">Our Mission</h2>
+              <Badge variant="outline" className="mb-4 border-primary/30 text-primary">
+                Our Story
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
+                Built on Vision, Driven by Innovation
+              </h2>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  Founded in 2016 and officially registered with the Corporate Affairs Commission (CAC) 
+                  in August 2021, IZYCOM CONSULTS LTD has established itself as a leading consultancy 
+                  firm dedicated to delivering innovative solutions across various sectors.
+                </p>
+                <p>
+                  With a focus on information and communication technology (ICT), software development, 
+                  business process automation, and corporate training, we empower businesses and individuals 
+                  to achieve their goals in a rapidly evolving landscape.
+                </p>
+                <p>
+                  Our approach is rooted in extensive research and understanding of market trends. We leverage 
+                  our collective knowledge to guide our clients through the complexities of the modern business 
+                  environment, ensuring they are well-equipped to navigate challenges and seize opportunities.
+                </p>
               </div>
-              <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                To provide world-class professional training and consulting services that empower 
-                individuals and organizations to achieve exceptional performance, drive innovation, 
-                and lead with excellence in an ever-evolving global marketplace.
-              </p>
-              
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                  <Eye className="w-6 h-6 text-accent" />
-                </div>
-                <h2 className="text-3xl font-bold text-foreground">Our Vision</h2>
-              </div>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                To be Africa's leading professional development partner, recognized globally for 
-                transforming careers, building world-class organizations, and setting the standard 
-                for excellence in corporate training and consulting.
-              </p>
             </div>
             
             <div className="relative">
@@ -163,6 +204,7 @@ const About = () => {
                   src={logoIzycom} 
                   alt="IZYCOM Consults Ltd" 
                   className="w-3/4 h-auto object-contain"
+                  loading="lazy"
                 />
               </div>
               <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-accent/20 rounded-full blur-2xl" />
@@ -172,18 +214,83 @@ const About = () => {
         </div>
       </section>
 
+      {/* Mission & Vision */}
+      <section className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <Card className="border-primary/20 hover:shadow-card-hover transition-all duration-300">
+              <CardContent className="p-8">
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                  <Target className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-2xl font-bold text-foreground mb-4">Our Mission</h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  To provide world-class professional training, ICT solutions, and consulting services 
+                  that empower individuals and organizations to achieve exceptional performance, drive 
+                  innovation, and lead with excellence in an ever-evolving global marketplace.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-accent/20 hover:shadow-card-hover transition-all duration-300">
+              <CardContent className="p-8">
+                <div className="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center mb-6">
+                  <Eye className="w-7 h-7 text-accent" />
+                </div>
+                <h3 className="text-2xl font-bold text-foreground mb-4">Our Vision</h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  To be Africa's leading professional development and technology consulting partner, 
+                  recognized globally for transforming careers, building world-class organizations, 
+                  and setting the standard for excellence in corporate training and ICT consulting.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* What We Do */}
+      <section className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <Badge variant="outline" className="mb-4 border-primary/30 text-primary">
+              What We Do
+            </Badge>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+              Our Core Services
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Comprehensive solutions spanning technology, training, and strategic consulting.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
+            {services.map((service, index) => (
+              <Card key={index} className="group hover:shadow-card-hover transition-all duration-300 border-border/50">
+                <CardContent className="p-6 text-center">
+                  <div className="w-16 h-16 rounded-2xl bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center mx-auto mb-4 transition-colors">
+                    <service.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-foreground mb-3">{service.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{service.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Core Values */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <Badge variant="outline" className="mb-4 border-primary/30 text-primary">
+            <Badge variant="outline" className="mb-4 border-accent/30 text-accent">
               What Drives Us
             </Badge>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
               Our Core Values
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              These principles guide every interaction, course, and partnership we undertake.
+              These principles guide every interaction, project, and partnership we undertake.
             </p>
           </div>
           
@@ -191,8 +298,8 @@ const About = () => {
             {values.map((value, index) => (
               <Card key={index} className="group hover:shadow-card-hover transition-all duration-300 border-border/50">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center mx-auto mb-4 transition-colors">
-                    <value.icon className="w-8 h-8 text-primary" />
+                  <div className="w-16 h-16 rounded-2xl bg-accent/10 group-hover:bg-accent/20 flex items-center justify-center mx-auto mb-4 transition-colors">
+                    <value.icon className="w-8 h-8 text-accent" />
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-3">{value.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">{value.description}</p>
@@ -207,14 +314,15 @@ const About = () => {
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <Badge variant="outline" className="mb-4 border-accent/30 text-accent">
-              Meet The Experts
+            <Badge variant="outline" className="mb-4 border-primary/30 text-primary">
+              Our Visionary Leadership
             </Badge>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Our Leadership Team
+              Meet The Team
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Experienced professionals dedicated to your growth and success.
+              Experienced professionals with a shared vision of excellence and a commitment 
+              to client satisfaction, bringing diverse expertise from various industries.
             </p>
           </div>
           
@@ -226,6 +334,9 @@ const About = () => {
                     src={member.image} 
                     alt={member.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                    width={512}
+                    height={512}
                   />
                 </div>
                 <CardContent className="p-5">
@@ -298,9 +409,9 @@ const About = () => {
               Global Reach, Local Impact
             </h2>
             <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-              From our headquarters in Lagos, Nigeria, we serve professionals and organizations 
-              across 15+ countries. Our hybrid training model combines the best of in-person 
-              facilitation with cutting-edge digital learning experiences.
+              From our headquarters in Nigeria, we serve professionals and organizations 
+              across 15+ countries. With a passion for innovation and a dedication to excellence, 
+              IZYCOM CONSULTS LTD is poised to lead in transforming ideas into impactful solutions.
             </p>
             <div className="flex flex-wrap justify-center gap-3 text-sm">
               {["Nigeria", "Ghana", "Kenya", "South Africa", "UAE", "UK", "USA", "Canada"].map((country) => (
