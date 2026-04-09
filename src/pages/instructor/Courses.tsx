@@ -243,7 +243,7 @@ const InstructorCourses = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Price ($)</Label>
+                    <Label>Price (₦)</Label>
                     <Input
                       type="number"
                       value={formData.price}
@@ -252,7 +252,7 @@ const InstructorCourses = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Original Price ($)</Label>
+                    <Label>Original Price (₦)</Label>
                     <Input
                       type="number"
                       value={formData.original_price}
@@ -371,7 +371,7 @@ const InstructorCourses = () => {
                           {enrollmentCounts?.[course.id] || 0} students
                         </span>
                         <span className="text-sm font-medium">
-                          ${Number(course.price || 0).toFixed(2)}
+                          ₦{Number(course.price || 0).toLocaleString()}
                         </span>
                         {course.level && (
                           <Badge variant="outline">{course.level}</Badge>

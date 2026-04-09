@@ -293,7 +293,7 @@ const InstructorDashboard = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium">${Number(course.price || 0).toFixed(2)}</p>
+                    <p className="font-medium">₦{Number(course.price || 0).toLocaleString()}</p>
                     <span className={`text-xs ${course.is_published ? "text-green-500" : "text-muted-foreground"}`}>
                       {course.is_published ? "Published" : "Draft"}
                     </span>
